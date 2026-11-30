@@ -162,3 +162,26 @@ describe('開閉', () => {
     expect(storage.data.sidebarWidth).toBe('350');
   });
 });
+
+describe('構造', () => {
+  const useHref = (selector) =>
+    q(selector).querySelector('use').getAttribute('href');
+
+  it.each([
+    ['.settings-btn', '#icon-menu'],
+    ['.help-btn', '#icon-help'],
+    ['.sidebar-close', '#icon-chevron-left'],
+    ['.sidebar-open', '#icon-chevron-right'],
+    ['.new-memo-btn', '#icon-plus'],
+  ])('%s は SVG アイコン %s を使う', (selector, href) => {
+    expect(useHref(selector)).toBe(href);
+  });
+
+  it('検索欄は可視ラベルと for/id で関連付ける', () => {
+    const label = q('.sidebar-search-label');
+    const input = q('.search-input');
+    expect(label.textContent.trim()).toBe('メモを検索');
+    expect(label.getAttribute('for')).toBe(input.id);
+    expect(label.htmlFor).toBe(input.id);
+  });
+});

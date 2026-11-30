@@ -21,14 +21,26 @@ body {
 /* サイドバーのスタイル */
 .sidebar {
   width: 280px;
-  background: #fafafa;
-  border-right: 1px solid #e5e5e5;
-  color: #333;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  color: var(--text);
   padding: 20px;
   box-sizing: border-box;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* アイコンは線画の SVG に統一する */
+.icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sidebar-resizer {
@@ -41,8 +53,9 @@ body {
   transition: background 0.2s ease;
 }
 
-.sidebar-resizer:hover {
-  background: rgba(0, 0, 0, 0.08);
+.sidebar-resizer:hover,
+.sidebar-resizer:active {
+  background: var(--accent);
 }
 
 .sidebar-header {
@@ -51,7 +64,7 @@ body {
   gap: 8px;
   margin: 0 0 20px 0;
   padding: 10px 0;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--border);
 }
 
 .sidebar-title {
@@ -59,27 +72,31 @@ body {
   font-size: 20px;
   font-weight: 500;
   text-align: center;
-  color: #333;
+  color: var(--text);
 }
 
 .new-memo-btn,
 .secret-memo-btn {
+  display: flex;
+  align-items: center;
   width: 100%;
-  padding: 8px;
-  background: #3498db;
-  color: white;
-  border: 1px solid #3498db;
+  padding: 8px 12px;
+  color: var(--accent-text);
+  border: 1px solid var(--accent);
+  background: var(--accent);
   text-align: left;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 15px;
   margin-bottom: 20px;
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .new-memo-btn:hover {
-  background: #2980b9;
-  border-color: #2980b9;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .new-memo-btn {
@@ -87,34 +104,53 @@ body {
 }
 
 .secret-memo-btn {
-  background: #2b2d31;
-  border-color: #2b2d31;
+  background: var(--secret-bg);
+  border-color: var(--secret-bg);
 }
 
 .secret-memo-btn:hover {
-  background: #1e1f22;
-  border-color: #1e1f22;
+  background: var(--secret-bg-hover);
+  border-color: var(--secret-bg-hover);
+}
+
+.new-memo-icon,
+.secret-icon {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  margin-right: 6px;
 }
 
 .search-input {
   width: 100%;
-  padding: 10px 0;
+  padding: 8px 10px;
   margin-bottom: 20px;
-  border: 0;
-  border-bottom: 1px solid #ddd;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   box-sizing: border-box;
-  background: transparent;
-  color: #333;
-  font-size: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sidebar-search-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .search-input::placeholder {
-  color: #999;
+  color: var(--text-muted);
 }
 
-.search-input:focus {
-  border-bottom-color: #333;
+.search-input:focus-visible {
+  border-color: var(--accent);
   outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .memo-list {
@@ -127,26 +163,27 @@ body {
   padding: 12px 15px;
   margin-bottom: 4px;
   border-left: 3px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.2s ease;
   font-size: 15px;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .memo-item:hover {
-  background: #eee;
+  background: var(--border);
 }
 
 .memo-item.active {
-  background: #eee;
-  border-left-color: #3498db;
+  background: var(--border);
+  border-left-color: var(--accent);
 }
 
 .memo-item.secret {
-  background: #e4e6e8;
+  background: var(--secret-item);
 }
 
 .unsaved-icon {
@@ -155,14 +192,8 @@ body {
   height: 6px;
   margin-right: 6px;
   border-radius: 50%;
-  background: #3498db;
+  background: var(--accent);
   vertical-align: middle;
-}
-
-.secret-icon {
-  display: inline-flex;
-  vertical-align: -0.15em;
-  margin-right: 4px;
 }
 
 .secret-icon svg {
@@ -173,20 +204,20 @@ body {
 
 /* 目の色は、おばけが載る背景色に合わせる */
 .memo-item.secret {
-  --ghost-eye: #e4e6e8;
+  --ghost-eye: var(--secret-item);
 }
 
 .memo-item.secret:hover,
 .memo-item.secret.active {
-  --ghost-eye: #d9dcde;
+  --ghost-eye: var(--secret-item-hover);
 }
 
 .secret-memo-btn {
-  --ghost-eye: #2b2d31;
+  --ghost-eye: var(--secret-bg);
 }
 
 .secret-memo-btn:hover {
-  --ghost-eye: #1e1f22;
+  --ghost-eye: var(--secret-bg-hover);
 }
 
 .secret-label {
@@ -194,12 +225,12 @@ body {
 }
 
 .memo-item.secret:hover {
-  background: #d9dcde;
+  background: var(--secret-item-hover);
 }
 
 .memo-item.secret.active {
-  background: #d9dcde;
-  border-left-color: #566573;
+  background: var(--secret-item-hover);
+  border-left-color: var(--secret-border);
 }
 
 /* メインコンテンツのスタイル */
@@ -227,12 +258,17 @@ body {
 .sidebar-toggle,
 .settings-btn,
 .help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
   font-size: 18px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .sidebar-close,
@@ -240,25 +276,33 @@ body {
 .help-btn {
   border: none;
   background: transparent;
-  color: #333;
+  color: var(--text);
 }
 
 .sidebar-close:hover,
 .settings-btn:hover,
 .help-btn:hover {
-  background: #eee;
+  background: var(--border);
+}
+
+.sidebar-close:focus-visible,
+.settings-btn:focus-visible,
+.help-btn:focus-visible,
+.sidebar-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* 閉じている間だけ、メイン画面の左上に出るボタン */
 .sidebar-open {
   display: none;
-  border: 1px solid #ddd;
-  background: white;
-  color: #333;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .sidebar-open:hover {
-  background: #eee;
+  background: var(--bg);
 }
 
 .container.sidebar-collapsed .sidebar-open {

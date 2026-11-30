@@ -16,6 +16,16 @@
   --success-hover: #1e8449;
   --success-soft: #eafaf1;
 
+  /* シークレットメモ用の暗い配色 */
+  --secret-bg: #2b2d31;
+  --secret-bg-hover: #1e1f22;
+  --secret-surface: #1e1f22;
+  --secret-border: #4a4d52;
+  --secret-text: #ecf0f1;
+  --secret-text-muted: #9aa0a6;
+  --secret-item: #e4e6e8;
+  --secret-item-hover: #d9dcde;
+
   /* 角丸は 3 段階 */
   --radius-sm: 6px;
   --radius-md: 10px;
