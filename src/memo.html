@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <title>Chrome Simple Memo</title>
+    <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="memo.css" />
   </head>
   <body>
@@ -79,125 +80,145 @@
               閉じる
             </button>
           </div>
-          <section class="settings-section">
-            <h2>データ</h2>
-            <div class="settings-row">
+          <div class="settings-body">
+            <section class="settings-section">
+              <h2>データ</h2>
+              <div class="settings-row">
+                <button
+                  class="export-btn"
+                  title="通常メモを JSON ファイルに書き出す"
+                >
+                  エクスポート
+                </button>
+                <button
+                  class="import-btn"
+                  title="JSON ファイルからメモを追加する"
+                >
+                  インポート
+                </button>
+                <button
+                  class="delete-all-btn"
+                  title="通常メモをすべて削除する（シークレットメモは残る）"
+                >
+                  全メモ削除
+                </button>
+              </div>
+              <p class="settings-hint">
+                JSON ファイルをこの画面にドラッグ＆ドロップしても取り込めます
+              </p>
+            </section>
+            <section class="settings-section">
+              <h2>自動保存</h2>
+              <div class="settings-kind">
+                <div class="settings-kind-title">通常メモ</div>
+                <label class="settings-row settings-toggle-row">
+                  <input type="checkbox" class="normal-auto-save-input" />
+                  <span>入力が止まったら自動で保存する</span>
+                </label>
+                <label class="settings-row settings-field">
+                  <span class="settings-field-label">保存までの時間</span>
+                  <span class="settings-field-control">
+                    <select class="normal-auto-save-delay-input">
+                      <option value="500">0.5秒</option>
+                      <option value="1000">1秒</option>
+                      <option value="2000">2秒</option>
+                      <option value="3000">3秒</option>
+                      <option value="5000">5秒</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+              <div class="settings-kind">
+                <div class="settings-kind-title">シークレットメモ</div>
+                <label class="settings-row settings-toggle-row">
+                  <input type="checkbox" class="secret-auto-save-input" />
+                  <span>入力が止まったら自動で保存する</span>
+                </label>
+                <label class="settings-row settings-field">
+                  <span class="settings-field-label">保存までの時間</span>
+                  <span class="settings-field-control">
+                    <select class="secret-auto-save-delay-input">
+                      <option value="500">0.5秒</option>
+                      <option value="1000">1秒</option>
+                      <option value="2000">2秒</option>
+                      <option value="3000">3秒</option>
+                      <option value="5000">5秒</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+              <p class="settings-hint">オフのときは保存ボタンで保存します</p>
+            </section>
+            <section class="settings-section">
+              <h2>削除の確認</h2>
+              <label class="settings-row settings-toggle-row">
+                <input type="checkbox" class="normal-confirm-delete-input" />
+                <span>通常メモを削除する前に確認する</span>
+              </label>
+              <label class="settings-row settings-toggle-row">
+                <input type="checkbox" class="secret-confirm-delete-input" />
+                <span>シークレットメモを削除する前に確認する</span>
+              </label>
+            </section>
+            <section class="settings-section">
+              <h2>表示</h2>
+              <label class="settings-row settings-field">
+                <span class="settings-field-label">文字サイズ</span>
+                <span class="settings-field-control">
+                  <select class="font-size-input">
+                    <option value="12">12px</option>
+                    <option value="14">14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                    <option value="20">20px</option>
+                    <option value="24">24px</option>
+                  </select>
+                </span>
+              </label>
+              <label class="settings-row settings-field">
+                <span class="settings-field-label">タイトルの文字数</span>
+                <span class="settings-field-control">
+                  <select class="title-length-input">
+                    <option value="10">10文字</option>
+                    <option value="20">20文字</option>
+                    <option value="30">30文字</option>
+                    <option value="40">40文字</option>
+                    <option value="50">50文字</option>
+                    <option value="75">75文字</option>
+                    <option value="100">100文字</option>
+                  </select>
+                </span>
+              </label>
+              <label class="settings-row settings-field">
+                <span class="settings-field-label">ログの表示時間</span>
+                <span class="settings-field-control">
+                  <input
+                    type="number"
+                    class="log-display-input"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    aria-describedby="log-display-hint"
+                  />
+                  <span>秒</span>
+                </span>
+              </label>
+              <p class="settings-hint" id="log-display-hint">
+                0 にするとログを表示しません
+              </p>
+            </section>
+            <section class="settings-section settings-actions">
               <button
-                class="export-btn"
-                title="通常メモを JSON ファイルに書き出す"
+                class="reset-settings-btn"
+                title="設定をすべて既定値に戻す"
               >
-                エクスポート
+                デフォルトに戻す
               </button>
-              <button
-                class="import-btn"
-                title="JSON ファイルからメモを追加する"
-              >
-                インポート
+              <button class="save-settings-btn" title="いまの設定を保存する">
+                設定を保存
               </button>
-              <button
-                class="delete-all-btn"
-                title="通常メモをすべて削除する（シークレットメモは残る）"
-              >
-                全メモ削除
-              </button>
-            </div>
-            <p class="settings-hint">
-              JSON ファイルをこの画面にドラッグ＆ドロップしても取り込めます
-            </p>
-          </section>
-          <section class="settings-section">
-            <h2>自動保存</h2>
-            <div class="settings-kind">
-              <div class="settings-kind-title">通常メモ</div>
-              <label class="settings-row">
-                <input type="checkbox" class="normal-auto-save-input" />
-                入力が止まったら自動で保存する
-              </label>
-              <label class="settings-row">
-                保存までの時間
-                <select class="normal-auto-save-delay-input">
-                  <option value="500">0.5秒</option>
-                  <option value="1000">1秒</option>
-                  <option value="2000">2秒</option>
-                  <option value="3000">3秒</option>
-                  <option value="5000">5秒</option>
-                </select>
-              </label>
-            </div>
-            <div class="settings-kind">
-              <div class="settings-kind-title">シークレットメモ</div>
-              <label class="settings-row">
-                <input type="checkbox" class="secret-auto-save-input" />
-                入力が止まったら自動で保存する
-              </label>
-              <label class="settings-row">
-                保存までの時間
-                <select class="secret-auto-save-delay-input">
-                  <option value="500">0.5秒</option>
-                  <option value="1000">1秒</option>
-                  <option value="2000">2秒</option>
-                  <option value="3000">3秒</option>
-                  <option value="5000">5秒</option>
-                </select>
-              </label>
-            </div>
-          </section>
-          <section class="settings-section">
-            <h2>削除の確認</h2>
-            <label class="settings-row">
-              <input type="checkbox" class="normal-confirm-delete-input" />
-              通常メモを削除する前に確認する
-            </label>
-            <label class="settings-row">
-              <input type="checkbox" class="secret-confirm-delete-input" />
-              シークレットメモを削除する前に確認する
-            </label>
-          </section>
-          <section class="settings-section">
-            <h2>表示</h2>
-            <label class="settings-row">
-              文字サイズ
-              <select class="font-size-input">
-                <option value="12">12px</option>
-                <option value="14">14px</option>
-                <option value="16">16px</option>
-                <option value="18">18px</option>
-                <option value="20">20px</option>
-                <option value="24">24px</option>
-              </select>
-            </label>
-            <label class="settings-row">
-              タイトルの文字数
-              <select class="title-length-input">
-                <option value="10">10文字</option>
-                <option value="20">20文字</option>
-                <option value="30">30文字</option>
-                <option value="40">40文字</option>
-                <option value="50">50文字</option>
-                <option value="75">75文字</option>
-                <option value="100">100文字</option>
-              </select>
-            </label>
-            <label class="settings-row" title="0 にするとログを表示しません">
-              ログの表示時間
-              <input
-                type="number"
-                class="log-display-input"
-                min="0"
-                max="5"
-                step="0.1"
-              />
-              秒
-            </label>
-          </section>
-          <section class="settings-section settings-actions">
-            <button class="save-settings-btn" title="いまの設定を保存する">
-              設定を保存
-            </button>
-            <button class="reset-settings-btn" title="設定をすべて既定値に戻す">
-              デフォルトに戻す
-            </button>
-          </section>
+            </section>
+          </div>
         </div>
         <div class="help-panel" hidden>
           <div class="settings-header">

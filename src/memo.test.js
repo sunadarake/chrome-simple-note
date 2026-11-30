@@ -1054,6 +1054,21 @@ describe('設定パネル', () => {
     expect(q('.editor').hidden).toBe(false);
   });
 
+  it('カード構造とトグル・項目のクラスを持つ', () => {
+    start();
+    expect(q('.settings-body')).not.toBeNull();
+    expect(q('.settings-body .settings-section')).not.toBeNull();
+    expect(
+      q('.normal-auto-save-input').closest('.settings-toggle-row'),
+    ).not.toBeNull();
+    expect(
+      q('.normal-auto-save-delay-input').closest('.settings-field'),
+    ).not.toBeNull();
+    expect(q('.log-display-input').getAttribute('aria-describedby')).toBe(
+      'log-display-hint',
+    );
+  });
+
   it('「閉じる」ボタンで閉じる', () => {
     start();
     q('.settings-btn').click();

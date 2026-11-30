@@ -542,6 +542,236 @@ body {
   gap: 8px;
 }
 
+/* 設定パネル。ui-flat-tokens のトークンでカードとフォーム部品を整える */
+.settings-panel {
+  background: var(--bg);
+}
+
+/* 見出しをカードと同じ幅にそろえ、スクロール中も上に残す */
+.settings-panel .settings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  background: var(--bg);
+}
+
+.settings-panel .settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.settings-panel .settings-section {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-panel .settings-section h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.settings-panel .settings-kind {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.settings-panel .settings-kind:last-of-type {
+  margin-bottom: 0;
+}
+
+.settings-panel .settings-kind-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.settings-panel .settings-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.settings-panel .settings-row {
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.settings-panel .settings-row:last-child {
+  margin-bottom: 0;
+}
+
+.settings-panel .settings-toggle-row {
+  gap: 10px;
+  cursor: pointer;
+}
+
+.settings-panel .settings-field {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.settings-panel .settings-field-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ON/OFF はチェックボックスを CSS でトグルスイッチに見せる */
+.settings-panel input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--border);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.settings-panel input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.settings-panel input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.settings-panel input[type='checkbox']:checked::before {
+  transform: translateX(18px);
+}
+
+.settings-panel select,
+.settings-panel input[type='number'] {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.settings-panel input[type='number'] {
+  width: 72px;
+  cursor: text;
+}
+
+.settings-panel select:hover,
+.settings-panel input[type='number']:hover {
+  border-color: var(--accent);
+}
+
+.settings-panel select:disabled {
+  opacity: 0.5;
+  cursor: default;
+  border-color: var(--border);
+}
+
+.settings-panel .settings-close-btn,
+.settings-panel .export-btn,
+.settings-panel .import-btn,
+.settings-panel .delete-all-btn,
+.settings-panel .save-settings-btn,
+.settings-panel .reset-settings-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.settings-panel .settings-close-btn:hover,
+.settings-panel .export-btn:hover,
+.settings-panel .import-btn:hover {
+  background: var(--bg);
+}
+
+.settings-panel .delete-all-btn,
+.settings-panel .reset-settings-btn {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.settings-panel .delete-all-btn {
+  margin-left: auto;
+}
+
+.settings-panel .delete-all-btn:hover,
+.settings-panel .reset-settings-btn:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.settings-panel .save-settings-btn {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--accent-text);
+}
+
+.settings-panel .save-settings-btn:hover {
+  border-color: var(--success-hover);
+  background: var(--success-hover);
+  color: var(--accent-text);
+}
+
+.settings-panel .settings-actions .save-settings-btn {
+  margin-left: auto;
+}
+
+.settings-panel input[type='checkbox']:focus-visible,
+.settings-panel select:focus-visible,
+.settings-panel input[type='number']:focus-visible,
+.settings-panel button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .title-display {
   flex: 1;
   font-size: 24px;
