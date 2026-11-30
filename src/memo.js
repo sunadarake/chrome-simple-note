@@ -359,9 +359,6 @@ export function initMemoApp({
     mainContent.classList.toggle('secret', secret);
     secretLabel.hidden = !secret;
     renderMemoList();
-    showLogMessage(
-      secret ? 'シークレットメモに切り替えました' : '通常メモに切り替えました',
-    );
   }
 
   function deleteMemo() {

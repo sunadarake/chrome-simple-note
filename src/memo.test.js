@@ -843,9 +843,7 @@ describe('シークレットメモ', () => {
       expect(isSecretView()).toBe(true);
       expect(q('.secret-label').hidden).toBe(false);
       expect(items()[0].querySelector('.secret-icon')).not.toBeNull();
-      expect(q('.log-message').textContent).toBe(
-        'シークレットメモに切り替えました',
-      );
+      expect(q('.log-message').textContent).toBe('');
     });
 
     it('シークレットメモを切り替えると localStorage に戻る', () => {
@@ -853,6 +851,7 @@ describe('シークレットメモ', () => {
       createSecret();
       typeContent('secret text');
       q('.save-btn').click();
+      expect(q('.log-message').textContent).toBe('メモを保存しました');
       toggle(false);
       expect(sessionStored(storage)).toEqual([]);
       expect(stored(storage).some((m) => m.content === 'secret text')).toBe(
@@ -860,7 +859,7 @@ describe('シークレットメモ', () => {
       );
       expect(isSecretView()).toBe(false);
       expect(q('.secret-label').hidden).toBe(true);
-      expect(q('.log-message').textContent).toBe('通常メモに切り替えました');
+      expect(q('.log-message').textContent).toBe('メモを保存しました');
     });
 
     it('新規の空メモを切り替えてから保存すると sessionStorage にだけ書く', () => {
