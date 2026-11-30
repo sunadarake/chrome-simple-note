@@ -27,7 +27,7 @@ Chrome拡張機能（Manifest V3）のシンプルなメモ帳。
 - `src/memo.html` / `src/memo.css` メモ画面
 - `src/main.js` メモ画面のエントリポイント（実際の `document` / `localStorage` / `sessionStorage` を渡して起動する）
 - `src/memo.js` UI層。DOM・storage・confirm・コピー・ファイル保存の処理を引数で受け取る
-- `src/markdown-highlight.js` 本文をマークダウンの記法ごとに色付けした HTML にする純粋関数。code fence の中は言語を問わず、コメント・文字列・数値・キーワードだけを色付けする（言語指定は見ない。複数行にまたがるものは対象外）
+- `src/markdown-highlight.js` 本文をマークダウンの記法ごとに色付けした HTML にする純粋関数。code fence の中は言語を問わず、コメント・文字列・数値・キーワードだけを色付けする（言語指定は見ない。複数行にまたがるものは対象外）。本文・code fence ともに、行頭（空白を除く）の `/コマンド名` はコマンド名だけを色付けする（`//` コメント・`/` 単体・行の途中は対象外）
 - `src/memo-transfer.js` メモのエクスポート（JSON）とインポート（検証・マージ）を行う純粋関数
 - `src/shortcuts.js` メモ画面のキーボードショートカットの `keydown` をまとめる。ヘルプ画面用の一覧 `SHORTCUTS` も持つ
 - `src/memo-store.js` メモの作成・更新・削除・検索と、全メモ検索のスニペット作成（`snippetFor`）を行う純粋関数

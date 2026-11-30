@@ -643,6 +643,10 @@ body {
   color: #8e44ad;
 }
 
+.md-slash-command {
+  color: #8e44ad;
+}
+
 .md-code-comment {
   color: #6a737d;
 }
@@ -767,6 +771,10 @@ body {
 }
 
 .main-content.secret .md-codeblock {
+  color: #c58af9;
+}
+
+.main-content.secret .md-slash-command {
   color: #c58af9;
 }
 

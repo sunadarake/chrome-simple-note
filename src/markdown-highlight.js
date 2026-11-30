@@ -2,6 +2,9 @@ const INLINE_PATTERN =
   /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\([^)\n]+\))/g;
 const INLINE_CLASSES = ['code', 'bold', 'italic', 'link'];
 
+// 行頭（空白を除く）のスラッシュコマンドだけを対象にする。// コメントや / 単体は含めない
+const SLASH_COMMAND_PATTERN = /^(\s*)(\/[A-Za-z0-9][A-Za-z0-9_-]*)/;
+
 /** @param {string} text */
 const escapeHtml = (text) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -40,9 +43,29 @@ function highlightMatches(text, pattern, classes) {
   return html + escapeHtml(text.slice(lastIndex));
 }
 
+/**
+ * 行頭（空白を除く）のスラッシュコマンドを色付けし、残りを highlightRest に渡す
+ * @param {string} line
+ * @param {(text: string) => string} highlightRest
+ * @returns {string | null}
+ */
+function highlightSlashCommand(line, highlightRest) {
+  const match = line.match(SLASH_COMMAND_PATTERN);
+  if (!match) return null;
+  return (
+    match[1] +
+    wrap('slash-command', match[2]) +
+    highlightRest(line.slice(match[0].length))
+  );
+}
+
 /** @param {string} text */
 function highlightCode(text) {
-  return highlightMatches(text, CODE_PATTERN, CODE_CLASSES);
+  return (
+    highlightSlashCommand(text, (rest) =>
+      highlightMatches(rest, CODE_PATTERN, CODE_CLASSES),
+    ) ?? highlightMatches(text, CODE_PATTERN, CODE_CLASSES)
+  );
 }
 
 /** @param {string} text */
@@ -52,6 +75,8 @@ function highlightInline(text) {
 
 /** @param {string} line */
 function highlightLine(line) {
+  const slash = highlightSlashCommand(line, highlightInline);
+  if (slash !== null) return slash;
   if (/^#{1,6}\s/.test(line)) return wrap('heading', line);
   if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) return wrap('hr', line);
   if (line.startsWith('>')) return wrap('quote', line);

@@ -61,6 +61,68 @@ describe('行内の記法', () => {
   });
 });
 
+describe('行頭のスラッシュコマンド', () => {
+  it('行頭のコマンド名を色付けする', () => {
+    expect(highlightMarkdown('/sample-foobar')).toBe(
+      span('slash-command', '/sample-foobar'),
+    );
+  });
+
+  it('先頭の空白は色を付けず、そのまま残す', () => {
+    expect(highlightMarkdown('  /sample-foobar')).toBe(
+      '  ' + span('slash-command', '/sample-foobar'),
+    );
+  });
+
+  it('コマンド名の後ろの引数には色を付けない', () => {
+    expect(highlightMarkdown('/cmd 引数')).toBe(
+      span('slash-command', '/cmd') + ' 引数',
+    );
+    expect(highlightMarkdown('/cmd:引数')).toBe(
+      span('slash-command', '/cmd') + ':引数',
+    );
+  });
+
+  it.each(['a /cmd', '// c', '/'])('%s には色を付けない', (line) => {
+    expect(highlightMarkdown(line)).toBe(line);
+  });
+
+  it('後続の行内記法はそのまま効く', () => {
+    expect(highlightMarkdown('/cmd **太字**')).toBe(
+      span('slash-command', '/cmd') + ' ' + span('bold', '**太字**'),
+    );
+  });
+
+  it('コードブロック内でも行頭のコマンド名を色付けする', () => {
+    expect(highlightMarkdown('```\n/sample-foobar\n```')).toBe(
+      [
+        span('codeblock', '```'),
+        span('codeblock', span('slash-command', '/sample-foobar')),
+        span('codeblock', '```'),
+      ].join('\n'),
+    );
+  });
+
+  it('コードブロック内でも後続のコード記法はそのまま効く', () => {
+    expect(highlightMarkdown('```\n/run "a" # c')).toContain(
+      span(
+        'codeblock',
+        span('slash-command', '/run') +
+          ' ' +
+          span('code-string', '"a"') +
+          ' ' +
+          span('code-comment', '# c'),
+      ),
+    );
+  });
+
+  it('コードブロック内の行の途中の /cmd には色を付けない', () => {
+    expect(highlightMarkdown('```\nx /cmd')).toContain(
+      span('codeblock', 'x /cmd'),
+    );
+  });
+});
+
 describe('コードブロック', () => {
   const code = (inner) => span('codeblock', inner);
 
@@ -144,6 +206,9 @@ describe('エスケープと文字の保持', () => {
       'if (x) { return "a<b" } // 1 & 2',
       '```',
       '---',
+      '',
+      '/sample-foobar 引数 <x>',
+      '  /cmd **太字**',
       '',
       '本文',
       '',
