@@ -120,6 +120,9 @@ export function initMemoApp({
   // 手動タイトルは本文と同じく、保存するまでは画面上の変更として持つ
   let customTitle = '';
   let lastCustomTitle = '';
+  // メモを切り替えても未保存の内容を失わないよう、保存済みの memos とは別に持つ
+  /** @type {Map<number, { content: string, customTitle: string }>} */
+  const drafts = new Map();
   let editingTitle = false;
   /** @type {string[]} */
   let undoHistory = [];
@@ -138,9 +141,45 @@ export function initMemoApp({
     return icon;
   }
 
+  function unsavedIcon() {
+    const icon = document.createElement('span');
+    icon.className = 'unsaved-icon';
+    return icon;
+  }
+
+  // 一覧の印は保存済みの内容と比べる。一覧に出すため差し替えた displayMemos の内容とは比べない
+  /** @param {{ id: number }} memo */
+  function isUnsaved(memo) {
+    const saved = memos.find((m) => m.id === memo.id);
+    if (!saved || saved.secret) return false;
+    if (saved.id === currentId) {
+      const title = editingTitle ? titleInput.value.trim() : customTitle;
+      return (
+        contentInput.value !== saved.content ||
+        title !== (saved.customTitle ?? '')
+      );
+    }
+    return drafts.has(saved.id);
+  }
+
+  // 一覧・検索には、保存済みの内容ではなく未保存の入力を反映して出す
+  function displayMemos() {
+    return memos.map((memo) => {
+      const draft = drafts.get(memo.id);
+      if (!draft) return memo;
+      const custom = draft.customTitle.trim() || undefined;
+      return {
+        ...memo,
+        content: draft.content,
+        customTitle: custom,
+        title: titleFor(draft.content, custom, settings.titleLength),
+      };
+    });
+  }
+
   function renderMemoList() {
     memoList.innerHTML = '';
-    for (const memo of filterMemos(memos, searchInput.value)) {
+    for (const memo of filterMemos(displayMemos(), searchInput.value)) {
       const memoItem = document.createElement('div');
       memoItem.className = 'memo-item';
       if (memo.id === currentId) {
@@ -149,6 +188,9 @@ export function initMemoApp({
       if (memo.secret) {
         memoItem.classList.add('secret');
         memoItem.append(secretIcon());
+      }
+      if (isUnsaved(memo)) {
+        memoItem.append(unsavedIcon());
       }
       memoItem.append(memo.title || '無題のメモ');
       // 一覧では先頭20文字しか見えないので、ツールチップで1行目を全部見せる
@@ -165,7 +207,7 @@ export function initMemoApp({
     searchResults.innerHTML = '';
     const term = searchPanelInput.value.trim();
     if (term === '') return;
-    const matches = filterMemos(memos, term);
+    const matches = filterMemos(displayMemos(), term);
     if (matches.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'search-empty';
@@ -203,22 +245,46 @@ export function initMemoApp({
     }
   }
 
+  // 切り替え前の未保存の本文・手動タイトルを退避する。保存済みと同じなら持たない
+  function stashCurrentDraft() {
+    if (currentId === null) return;
+    if (editingTitle) endTitleEdit(true);
+    const memo = memos.find((m) => m.id === currentId);
+    if (!memo) return;
+    const savedCustomTitle = memo.customTitle ?? '';
+    if (
+      contentInput.value === memo.content &&
+      customTitle === savedCustomTitle
+    ) {
+      drafts.delete(currentId);
+      return;
+    }
+    drafts.set(currentId, {
+      content: contentInput.value,
+      customTitle,
+    });
+  }
+
   /** @param {number} id */
   function loadMemo(id) {
     const memo = memos.find((m) => m.id === id);
     if (!memo) return;
+    if (currentId !== null && currentId !== id) stashCurrentDraft();
+    const draft = drafts.get(id);
+    const savedCustomTitle = memo.customTitle ?? '';
     currentId = id;
     mainContent.classList.toggle('secret', Boolean(memo.secret));
     secretLabel.hidden = !memo.secret;
     secretToggleInput.checked = Boolean(memo.secret);
-    contentInput.value = memo.content;
+    contentInput.value = draft ? draft.content : memo.content;
     updateHighlight();
-    customTitle = memo.customTitle ?? '';
+    customTitle = draft ? draft.customTitle : savedCustomTitle;
+    // 離脱確認は保存済みの内容と比べるので、未保存分があれば今までどおり出る
     lastContent = memo.content;
-    lastCustomTitle = customTitle;
+    lastCustomTitle = savedCustomTitle;
     undoHistory = [];
     redoHistory = [];
-    undoValue = memo.content;
+    undoValue = contentInput.value;
     editingTitle = false;
     titleInput.hidden = true;
     titleDisplay.hidden = false;
@@ -242,6 +308,20 @@ export function initMemoApp({
     updateHighlight();
     updateTitleDisplay();
     scheduleAutoSave();
+    refreshCurrentUnsavedIcon();
+  }
+
+  // 一覧全体を作り直さず、開いているメモの項目の印だけを入力に追従させる
+  function refreshCurrentUnsavedIcon() {
+    if (currentId === null) return;
+    const item = memoList.querySelector('.memo-item.active');
+    if (!item) return;
+    const icon = item.querySelector('.unsaved-icon');
+    if (isUnsaved({ id: currentId })) {
+      if (!icon) item.prepend(unsavedIcon());
+    } else if (icon) {
+      icon.remove();
+    }
   }
 
   function startTitleEdit() {
@@ -266,6 +346,7 @@ export function initMemoApp({
     titleDisplay.hidden = false;
     updateTitleDisplay();
     if (commit) scheduleAutoSave();
+    refreshCurrentUnsavedIcon();
   }
 
   /**
@@ -312,6 +393,7 @@ export function initMemoApp({
       customTitle,
     );
     saveMemos(storage, sessionStorage, memos);
+    drafts.delete(currentId);
     renderMemoList();
     lastContent = contentInput.value;
     lastCustomTitle = customTitle;
@@ -350,6 +432,8 @@ export function initMemoApp({
       customTitle,
     );
     memos = memos.map((m) => (m.id === currentId ? { ...m, secret } : m));
+    // memos は今の画面の内容に更新したので、古い draft は残さない
+    drafts.delete(currentId);
     // 空のメモは保存できないので、保存先は変えずに画面上の種別だけ切り替える
     if (hasSavableContent(contentInput.value, customTitle)) {
       saveMemos(storage, sessionStorage, memos);
@@ -372,6 +456,7 @@ export function initMemoApp({
       return;
     }
     memos = removeMemo(memos, memo.id);
+    drafts.delete(memo.id);
     saveMemos(storage, sessionStorage, memos);
     selectFirstMemoOrCreate();
     showLogMessage('メモを削除しました', 'delete');
@@ -394,7 +479,9 @@ export function initMemoApp({
     ) {
       return;
     }
+    const removed = memos.filter((memo) => !memo.secret);
     memos = memos.filter((memo) => memo.secret);
+    for (const memo of removed) drafts.delete(memo.id);
     saveMemos(storage, sessionStorage, memos);
     selectFirstMemoOrCreate();
     showLogMessage(`${count}件のメモを削除しました`, 'delete');
@@ -581,7 +668,7 @@ export function initMemoApp({
   function moveMemo(direction) {
     // タイトル編集中に移動すると未確定の入力を失うので何もしない
     if (editingTitle) return;
-    const visible = filterMemos(memos, searchInput.value);
+    const visible = filterMemos(displayMemos(), searchInput.value);
     const index = visible.findIndex((memo) => memo.id === currentId);
     if (index === -1) return;
     const next = index + direction;
@@ -793,6 +880,7 @@ export function initMemoApp({
   contentInput.addEventListener('input', handleContentInput);
   titleDisplay.addEventListener('click', startTitleEdit);
   titleInput.addEventListener('blur', () => endTitleEdit(true));
+  titleInput.addEventListener('input', refreshCurrentUnsavedIcon);
   titleInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') endTitleEdit(true);
     if (event.key === 'Escape') {

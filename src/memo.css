@@ -149,6 +149,16 @@ body {
   background: #e4e6e8;
 }
 
+.unsaved-icon {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #3498db;
+  vertical-align: middle;
+}
+
 .secret-icon {
   display: inline-flex;
   vertical-align: -0.15em;

@@ -302,6 +302,116 @@ describe('一覧と検索', () => {
   });
 });
 
+describe('メモ切り替え中の未保存内容', () => {
+  const autoSaveOff = { autoSave: { normal: false, secret: false } };
+
+  it('通常メモの未保存の本文は、新しいメモを作って戻っても残り、保存先は変わらない', () => {
+    const storage = start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    typeContent('unsaved');
+    q('.new-memo-btn').click();
+    items()[1].click();
+    expect(q('.content-input').value).toBe('unsaved');
+    expect(q('.title-display').textContent).toBe('unsaved');
+    expect(stored(storage)[0].content).toBe('old');
+  });
+
+  it('シークレットメモの未保存の本文は、新しいメモを作って戻っても残り、sessionStorage には書かない', () => {
+    const storage = start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    q('.secret-memo-btn').click();
+    typeContent('secret draft');
+    vi.advanceTimersByTime(1);
+    q('.new-memo-btn').click();
+    const secretItem = items().find((item) =>
+      item.classList.contains('secret'),
+    );
+    secretItem.click();
+    expect(q('.content-input').value).toBe('secret draft');
+    expect(storage.session.data.memos).toBeUndefined();
+  });
+
+  it('切り替えて戻した未保存の本文でも離脱確認を出す', () => {
+    start({ memos: [memo(1, 'a')], settings: autoSaveOff });
+    typeContent('changed');
+    q('.new-memo-btn').click();
+    items()[1].click();
+    expect(beforeUnload().defaultPrevented).toBe(true);
+  });
+
+  it('未保存の本文がある状態で別のメモを削除しても、その内容を保存先に書かない', () => {
+    const storage = start({
+      memos: [memo(2, 'b'), memo(1, 'a')],
+      settings: autoSaveOff,
+    });
+    typeContent('draft b');
+    items()[1].click();
+    q('.delete-btn').click();
+    expect(stored(storage)[0].content).toBe('b');
+    expect(stored(storage).some((m) => m.content === 'draft b')).toBe(false);
+  });
+
+  it('未保存の draft があるメモを空にして種別を切り替えると、古い draft を一覧に出さない', () => {
+    const storage = start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    typeContent('draft');
+    q('.new-memo-btn').click();
+    items()[1].click();
+    expect(q('.content-input').value).toBe('draft');
+    typeContent('');
+    const toggleInput = q('.secret-toggle-input');
+    toggleInput.checked = true;
+    toggleInput.dispatchEvent(new Event('change'));
+    const secretItem = items().find((item) =>
+      item.classList.contains('secret'),
+    );
+    expect(secretItem.textContent).toBe('無題のメモ');
+    expect(items().map((item) => item.textContent)).not.toContain('draft');
+    expect(stored(storage)[0].content).toBe('old');
+  });
+});
+
+describe('未保存アイコン', () => {
+  const autoSaveOff = { autoSave: { normal: false, secret: false } };
+  const unsavedIcon = (item) => item.querySelector('.unsaved-icon');
+
+  it('通常メモに入力するとアイコンが付き、保存すると消える', () => {
+    const storage = start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    expect(unsavedIcon(items()[0])).toBeNull();
+    typeContent('changed');
+    expect(unsavedIcon(items()[0])).not.toBeNull();
+    q('.save-btn').click();
+    expect(unsavedIcon(items()[0])).toBeNull();
+    expect(stored(storage)[0].content).toBe('changed');
+  });
+
+  it('未保存のまま新しいメモを作って切り替えても、元のメモの項目にアイコンが残る', () => {
+    start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    typeContent('unsaved');
+    q('.new-memo-btn').click();
+    expect(unsavedIcon(items()[1])).not.toBeNull();
+    expect(unsavedIcon(items()[0])).toBeNull();
+    items()[1].click();
+    expect(unsavedIcon(items()[1])).not.toBeNull();
+    expect(unsavedIcon(items()[0])).toBeNull();
+  });
+
+  it('シークレットメモに未保存で入力してもアイコンは付かない', () => {
+    start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    q('.secret-memo-btn').click();
+    typeContent('secret draft');
+    const secretItem = items().find((item) =>
+      item.classList.contains('secret'),
+    );
+    expect(unsavedIcon(secretItem)).toBeNull();
+  });
+
+  it('何も書いていない新しい通常メモにはアイコンが付かず、入力すると付く', () => {
+    start({ memos: [memo(1, 'old')], settings: autoSaveOff });
+    q('.new-memo-btn').click();
+    expect(unsavedIcon(items()[0])).toBeNull();
+    typeContent('typed');
+    expect(unsavedIcon(items()[0])).not.toBeNull();
+  });
+});
+
 describe('コピー', () => {
   it('本文を選択してコピーする', () => {
     const copy = vi.fn();
