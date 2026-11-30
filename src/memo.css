@@ -561,6 +561,53 @@ body {
   font-weight: 500;
 }
 
+/* 開いているメモを通常↔シークレットに切り替えるスイッチ */
+.secret-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+}
+
+.secret-toggle-input {
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+  background: #ddd;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.secret-toggle-input::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.secret-toggle-input:checked {
+  background: #4a4d52;
+  border-color: #4a4d52;
+}
+
+.secret-toggle-input:checked::before {
+  transform: translateX(16px);
+}
+
 .editor {
   position: relative;
   flex: 1;
@@ -711,6 +758,24 @@ body {
 
 .main-content.secret .title-input {
   border-bottom-color: #888;
+}
+
+.main-content.secret .secret-toggle {
+  color: #ecf0f1;
+}
+
+.main-content.secret .secret-toggle-input {
+  background: #2b2d31;
+  border-color: #4a4d52;
+}
+
+.main-content.secret .secret-toggle-input:checked {
+  background: #4a4d52;
+  border-color: #4a4d52;
+}
+
+.main-content.secret .secret-toggle-input::before {
+  background: #ecf0f1;
 }
 
 .main-content.secret .main-header {

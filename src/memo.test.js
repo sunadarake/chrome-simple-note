@@ -340,6 +340,19 @@ describe('キーボードショートカット', () => {
     expect(stored(storage)[0].content).toBe('new content');
   });
 
+  it('Ctrl+Shift+S で通常メモとシークレットメモを切り替える', () => {
+    const storage = start({ memos: [memo(1, 'a')] });
+    const event = pressKey('S', { ctrlKey: true, shiftKey: true });
+    expect(event.defaultPrevented).toBe(true);
+    expect(q('.main-content').classList.contains('secret')).toBe(true);
+    expect(JSON.parse(storage.session.data.memos)[0].content).toBe('a');
+    expect(JSON.parse(storage.data.memos)).toEqual([]);
+    pressKey('S', { ctrlKey: true, shiftKey: true });
+    expect(q('.main-content').classList.contains('secret')).toBe(false);
+    expect(JSON.parse(storage.session.data.memos)).toEqual([]);
+    expect(JSON.parse(storage.data.memos)[0].content).toBe('a');
+  });
+
   it('タイトル編集中の Ctrl+S はタイトルを確定して保存する', () => {
     const storage = start({ memos: [memo(1, 'old')] });
     q('.title-display').click();
@@ -502,7 +515,7 @@ describe('ヘルプ', () => {
     expect(q('.editor').hidden).toBe(true);
   });
 
-  it('13個のショートカットとバージョンを表示する', () => {
+  it('14個のショートカットとバージョンを表示する', () => {
     start();
     q('.help-btn').click();
     expect(
@@ -512,6 +525,7 @@ describe('ヘルプ', () => {
     ).toEqual([
       'Ctrl+C',
       'Ctrl+S',
+      'Ctrl+Shift+S',
       'Ctrl+Z',
       'Ctrl+Shift+Z',
       'Ctrl+O',
@@ -800,6 +814,63 @@ describe('シークレットメモ', () => {
       q('.delete-btn').click();
       expect(isSecretView()).toBe(false);
       expect(q('.secret-label').hidden).toBe(true);
+    });
+  });
+
+  describe('種別のトグル', () => {
+    const toggle = (checked) => {
+      const input = q('.secret-toggle-input');
+      input.checked = checked;
+      input.dispatchEvent(new Event('change'));
+    };
+    const isSecretView = () => q('.main-content').classList.contains('secret');
+
+    it('開いているメモの種別に合わせてオンの状態が変わる', () => {
+      start({ memos: [memo(1, 'a')] });
+      expect(q('.secret-toggle-input').checked).toBe(false);
+      createSecret();
+      expect(q('.secret-toggle-input').checked).toBe(true);
+      items()[1].click();
+      expect(q('.secret-toggle-input').checked).toBe(false);
+    });
+
+    it('通常メモを切り替えると未保存の本文も sessionStorage に移る', () => {
+      const storage = start({ memos: [memo(1, 'a')] });
+      typeContent('unsaved');
+      toggle(true);
+      expect(sessionStored(storage)[0].content).toBe('unsaved');
+      expect(stored(storage)).toEqual([]);
+      expect(isSecretView()).toBe(true);
+      expect(q('.secret-label').hidden).toBe(false);
+      expect(items()[0].querySelector('.secret-icon')).not.toBeNull();
+      expect(q('.log-message').textContent).toBe(
+        'シークレットメモに切り替えました',
+      );
+    });
+
+    it('シークレットメモを切り替えると localStorage に戻る', () => {
+      const storage = start({ memos: [memo(1, 'a')] });
+      createSecret();
+      typeContent('secret text');
+      q('.save-btn').click();
+      toggle(false);
+      expect(sessionStored(storage)).toEqual([]);
+      expect(stored(storage).some((m) => m.content === 'secret text')).toBe(
+        true,
+      );
+      expect(isSecretView()).toBe(false);
+      expect(q('.secret-label').hidden).toBe(true);
+      expect(q('.log-message').textContent).toBe('通常メモに切り替えました');
+    });
+
+    it('新規の空メモを切り替えてから保存すると sessionStorage にだけ書く', () => {
+      const storage = start();
+      toggle(true);
+      expect(storage.data.memos).toBeUndefined();
+      typeContent('after toggle');
+      q('.save-btn').click();
+      expect(sessionStored(storage)[0].content).toBe('after toggle');
+      expect(stored(storage)).toEqual([]);
     });
   });
 });

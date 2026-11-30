@@ -2,6 +2,10 @@
 export const SHORTCUTS = [
   { keys: 'Ctrl+C', description: '本文をコピー（選択がなければ全体）' },
   { keys: 'Ctrl+S', description: '保存' },
+  {
+    keys: 'Ctrl+Shift+S',
+    description: '通常メモとシークレットメモを切り替え',
+  },
   { keys: 'Ctrl+Z', description: 'アンドゥ（本文を1つ前に戻す）' },
   { keys: 'Ctrl+Shift+Z', description: 'リドゥ（アンドゥした本文をやり直す）' },
   { keys: 'Ctrl+O', description: '新しいメモを作成' },
@@ -22,6 +26,7 @@ export const SHORTCUTS = [
  * @param {() => boolean} deps.hasSelection 入力欄に選択範囲があるか
  * @param {() => void} deps.copy
  * @param {() => void} deps.save
+ * @param {() => void} deps.toggleSecret 通常メモとシークレットメモを切り替える
  * @param {() => void} deps.undo
  * @param {() => void} deps.redo
  * @param {() => void} deps.remove
@@ -39,6 +44,7 @@ export function initShortcuts({
   hasSelection,
   copy,
   save,
+  toggleSecret,
   undo,
   redo,
   remove,
@@ -68,6 +74,11 @@ export function initShortcuts({
       if (hasSelection()) return;
       key.preventDefault();
       copy();
+      return;
+    }
+    if (withCtrl && name === 's' && key.shiftKey) {
+      key.preventDefault();
+      toggleSecret();
       return;
     }
     if (withCtrl && name === 's') {

@@ -9,6 +9,7 @@ const setup = (overrides = {}) => {
     hasSelection: () => false,
     copy: vi.fn(),
     save: vi.fn(),
+    toggleSecret: vi.fn(),
     undo: vi.fn(),
     redo: vi.fn(),
     remove: vi.fn(),
@@ -41,10 +42,11 @@ beforeEach(() => {
 });
 
 describe('shortcuts', () => {
-  it('ヘルプ向けの一覧に13個のキーを持つ', () => {
+  it('ヘルプ向けの一覧に14個のキーを持つ', () => {
     expect(SHORTCUTS.map((s) => s.keys)).toEqual([
       'Ctrl+C',
       'Ctrl+S',
+      'Ctrl+Shift+S',
       'Ctrl+Z',
       'Ctrl+Shift+Z',
       'Ctrl+O',
@@ -74,9 +76,18 @@ describe('shortcuts', () => {
   });
 
   it('Ctrl+S で保存し、ブラウザのページ保存を止める', () => {
-    const { root, save } = setup();
+    const { root, save, toggleSecret } = setup();
     const event = press(root, 's', { ctrlKey: true });
     expect(save).toHaveBeenCalledOnce();
+    expect(toggleSecret).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('Ctrl+Shift+S で種別を切り替え、保存はしない', () => {
+    const { root, save, toggleSecret } = setup();
+    const event = press(root, 'S', { ctrlKey: true, shiftKey: true });
+    expect(toggleSecret).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -161,6 +172,7 @@ describe('shortcuts', () => {
     for (const [key, init] of [
       ['c', { ctrlKey: true }],
       ['s', { ctrlKey: true }],
+      ['S', { ctrlKey: true, shiftKey: true }],
       ['z', { ctrlKey: true }],
       ['Z', { ctrlKey: true, shiftKey: true }],
       ['o', { ctrlKey: true }],
@@ -177,6 +189,7 @@ describe('shortcuts', () => {
     }
     expect(deps.copy).not.toHaveBeenCalled();
     expect(deps.save).not.toHaveBeenCalled();
+    expect(deps.toggleSecret).not.toHaveBeenCalled();
     expect(deps.undo).not.toHaveBeenCalled();
     expect(deps.redo).not.toHaveBeenCalled();
     expect(deps.remove).not.toHaveBeenCalled();

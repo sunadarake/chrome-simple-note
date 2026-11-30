@@ -57,6 +57,9 @@ export function initMemoApp({
   const copyBtn = $('.copy-btn');
   const saveBtn = $('.save-btn');
   const deleteBtn = $('.delete-btn');
+  const secretToggleInput = /** @type {HTMLInputElement} */ (
+    $('.secret-toggle-input')
+  );
   const logMessage = /** @type {HTMLElement} */ ($('.log-message'));
   const container = /** @type {HTMLElement} */ ($('.container'));
   const mainHeader = /** @type {HTMLElement} */ ($('.main-header'));
@@ -207,6 +210,7 @@ export function initMemoApp({
     currentId = id;
     mainContent.classList.toggle('secret', Boolean(memo.secret));
     secretLabel.hidden = !memo.secret;
+    secretToggleInput.checked = Boolean(memo.secret);
     contentInput.value = memo.content;
     updateHighlight();
     customTitle = memo.customTitle ?? '';
@@ -328,6 +332,36 @@ export function initMemoApp({
     // 保存ボタンと同じ結果になるよう、編集中のタイトルを先に確定する
     if (editingTitle) endTitleEdit(true);
     saveMemo();
+  }
+
+  function toggleSecretMemo() {
+    if (currentId === null) return;
+    const memo = memos.find((m) => m.id === currentId);
+    if (!memo) return;
+    clearTimeout(autoSaveTimer);
+    if (editingTitle) endTitleEdit(true);
+    const secret = !memo.secret;
+    secretToggleInput.checked = secret;
+    memos = updateContent(
+      memos,
+      currentId,
+      contentInput.value,
+      settings.titleLength,
+      customTitle,
+    );
+    memos = memos.map((m) => (m.id === currentId ? { ...m, secret } : m));
+    // 空のメモは保存できないので、保存先は変えずに画面上の種別だけ切り替える
+    if (hasSavableContent(contentInput.value, customTitle)) {
+      saveMemos(storage, sessionStorage, memos);
+      lastContent = contentInput.value;
+      lastCustomTitle = customTitle;
+    }
+    mainContent.classList.toggle('secret', secret);
+    secretLabel.hidden = !secret;
+    renderMemoList();
+    showLogMessage(
+      secret ? 'シークレットメモに切り替えました' : '通常メモに切り替えました',
+    );
   }
 
   function deleteMemo() {
@@ -775,6 +809,7 @@ export function initMemoApp({
   copyBtn.addEventListener('click', copyContent);
   saveBtn.addEventListener('click', saveMemo);
   deleteBtn.addEventListener('click', deleteMemo);
+  secretToggleInput.addEventListener('change', toggleSecretMemo);
   settingsBtn.addEventListener('click', () =>
     setSettingsOpen(settingsPanel.hidden === true),
   );
@@ -837,6 +872,7 @@ export function initMemoApp({
     hasSelection,
     copy: copyContent,
     save: saveMemoWithTitle,
+    toggleSecret: toggleSecretMemo,
     undo: undoContent,
     redo: redoContent,
     remove: deleteMemo,
