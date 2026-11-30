@@ -801,6 +801,25 @@ describe('全メモ検索', () => {
     expect(q('.search-panel').hidden).toBe(false);
     expect(q('.settings-panel').hidden).toBe(true);
   });
+
+  it('検索欄の可視ラベルが入力欄に関連付き、body で囲まれている', () => {
+    start({ memos: [memo(1, 'a')] });
+    openSearch();
+    expect(q('.search-panel .search-body')).not.toBeNull();
+    const label = q('.search-panel-label');
+    expect(label).not.toBeNull();
+    expect(label.getAttribute('for')).toBe(q('.search-panel-input').id);
+  });
+
+  it('一致がないときは空メッセージの下に案内を出す', () => {
+    start({ memos: [memo(1, 'a')] });
+    openSearch();
+    typeSearch('zzz');
+    expect(q('.search-empty').textContent).toBe('一致するメモがありません');
+    expect(q('.search-empty-hint').textContent).toBe(
+      '別のキーワードで検索してください',
+    );
+  });
 });
 
 describe('シークレットメモ', () => {

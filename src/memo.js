@@ -212,7 +212,10 @@ export function initMemoApp({
       const empty = document.createElement('div');
       empty.className = 'search-empty';
       empty.textContent = '一致するメモがありません';
-      searchResults.appendChild(empty);
+      const hint = document.createElement('p');
+      hint.className = 'search-empty-hint';
+      hint.textContent = '別のキーワードで検索してください';
+      searchResults.append(empty, hint);
       return;
     }
     for (const memo of matches) {

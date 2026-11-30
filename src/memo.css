@@ -437,56 +437,139 @@ body {
   color: var(--text-muted);
 }
 
-/* 全メモ検索。設定パネルと同じ見出しを使う */
+/* 全メモ検索。設定パネルと同じ幅・固定見出し・トークンにそろえる */
+.search-panel {
+  background: var(--bg);
+}
+
+.search-panel .settings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  background: var(--bg);
+}
+
+.search-panel .search-body {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.search-panel .settings-close-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-panel .settings-close-btn:hover {
+  background: var(--bg);
+}
+
+.search-panel .settings-close-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.search-panel-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .search-panel-input {
   width: 100%;
-  padding: 10px 6px;
-  margin: 12px 0;
-  border: 0;
-  border-bottom: 1px solid #ddd;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   box-sizing: border-box;
-  background: transparent;
-  color: #333;
-  font-size: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-panel-input::placeholder {
+  color: var(--text-muted);
 }
 
 .search-panel-input:focus {
-  border-bottom-color: #333;
+  border-color: var(--accent);
   outline: none;
+}
+
+.search-panel-input:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.search-results {
+  margin-top: 16px;
 }
 
 .search-result {
   display: block;
   width: 100%;
-  padding: 8px 6px;
-  border: 0;
-  border-bottom: 1px solid #eee;
-  background: transparent;
-  color: #333;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  --ghost-eye: #ffffff;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  --ghost-eye: var(--surface);
+}
+
+.search-result:last-child {
+  margin-bottom: 0;
 }
 
 .search-result:hover {
-  background: #eee;
-  --ghost-eye: #eeeeee;
+  background: var(--bg);
+  border-color: var(--accent);
+  --ghost-eye: var(--bg);
+}
+
+.search-result:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .search-result-title {
   display: block;
   font-size: 15px;
+  color: var(--text);
 }
 
 .search-result-preview {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 13px;
-  color: #666;
+  color: var(--text-muted);
 }
 
 /* 色を増やさないよう、一致箇所は下線だけで示す */
@@ -498,9 +581,16 @@ body {
 }
 
 .search-empty {
-  padding: 8px 6px;
+  padding: 16px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.search-empty-hint {
+  margin: 4px 0 0;
+  padding: 0 16px;
   font-size: 13px;
-  color: #888;
+  color: var(--text-muted);
 }
 
 /* ファイルをドラッグしている間、ドロップできる範囲を示す */
