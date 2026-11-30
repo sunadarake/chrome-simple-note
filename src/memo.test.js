@@ -1032,6 +1032,17 @@ describe('ログの色分け', () => {
   });
 });
 
+describe('メモ編集画面の構造', () => {
+  it('保存を主操作とするボタンと、重ねたエディタ構造を保つ', () => {
+    start();
+    expect(q('.save-btn')).not.toBeNull();
+    expect(q('.copy-btn')).not.toBeNull();
+    expect(q('.delete-btn')).not.toBeNull();
+    expect(q('.editor .editor-highlight').tagName).toBe('PRE');
+    expect(q('.editor .content-input').tagName).toBe('TEXTAREA');
+  });
+});
+
 describe('ツールチップ', () => {
   it('メモ一覧の項目に本文の1行目だけを出す', () => {
     start({ memos: [memo(1, `${'a'.repeat(150)}\n2行目`)] });

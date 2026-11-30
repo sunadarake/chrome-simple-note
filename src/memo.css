@@ -221,7 +221,7 @@ body {
 }
 
 .secret-label {
-  --ghost-eye: #1e1e1e;
+  --ghost-eye: var(--secret-label-bg);
 }
 
 .memo-item.secret:hover {
@@ -242,14 +242,14 @@ body {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .main-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 6px;
   margin-left: 2rem;
   margin-right: 2rem;
@@ -885,7 +885,7 @@ body {
   font-size: 24px;
   font-weight: 500;
   padding: 6px 0;
-  color: #333;
+  color: var(--text);
   min-height: 40px;
   min-width: 0;
   cursor: text;
@@ -900,13 +900,17 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid #999;
+  border-bottom: 1px solid var(--border);
   outline: none;
   background: transparent;
-  color: #333;
+  color: var(--text);
   font: inherit;
   font-size: 24px;
   font-weight: 500;
+}
+
+.title-input:focus {
+  box-shadow: var(--focus-ring);
 }
 
 /* 開いているメモを通常↔シークレットに切り替えるスイッチ */
@@ -916,7 +920,7 @@ body {
   gap: 6px;
   flex-shrink: 0;
   font-size: 13px;
-  color: #666;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
@@ -926,9 +930,9 @@ body {
   width: 34px;
   height: 18px;
   margin: 0;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #ddd;
+  background: var(--border);
   cursor: pointer;
   transition:
     background 0.2s ease,
@@ -943,31 +947,40 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   transition: transform 0.2s ease;
 }
 
 .secret-toggle-input:checked {
-  background: #4a4d52;
-  border-color: #4a4d52;
+  background: var(--secret-border);
+  border-color: var(--secret-border);
 }
 
 .secret-toggle-input:checked::before {
   transform: translateX(16px);
 }
 
+.secret-toggle-input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .editor {
   position: relative;
   flex: 1;
   min-height: 0;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: white;
-  transition: border-color 0.2s ease;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .editor:focus-within {
-  border-color: #999;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 /* 色付きの表示層と textarea は、文字の位置が 1px もずれないよう同じ指定にする */
@@ -991,7 +1004,7 @@ body {
 }
 
 .editor-highlight {
-  color: #333;
+  color: var(--text);
   pointer-events: none;
 }
 
@@ -1000,16 +1013,16 @@ body {
   outline: none;
   background: transparent;
   color: transparent;
-  caret-color: #333;
+  caret-color: var(--text);
 }
 
 .content-input::placeholder {
-  color: #999;
+  color: var(--text-muted);
 }
 
 /* 選択範囲が背面の色付き文字を隠さないよう、半透明にする */
 .content-input::selection {
-  background: rgba(52, 152, 219, 0.3);
+  background: var(--selection-bg);
   color: transparent;
 }
 
@@ -1081,18 +1094,18 @@ body {
   height: 30px;
   line-height: 30px;
   padding: 0 11px;
-  background: #1e1e1e;
-  color: #ecf0f1;
+  background: var(--secret-label-bg);
+  color: var(--secret-text);
   font-size: 14px;
 }
 
 .main-content.secret {
-  background: #2b2d31;
+  background: var(--secret-bg);
 }
 
 /* 設定・ヘルプはシークレットの配色から切り離し、余白まで通常の白背景にする */
 .main-content.secret.panel-open {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .main-content.secret.panel-open .secret-label {
@@ -1101,143 +1114,149 @@ body {
 
 .main-content.secret .title-display,
 .main-content.secret .title-input {
-  color: #ecf0f1;
+  color: var(--secret-text);
 }
 
 .main-content.secret .title-input {
-  border-bottom-color: #888;
+  border-bottom-color: var(--secret-placeholder);
 }
 
 .main-content.secret .secret-toggle {
-  color: #ecf0f1;
+  color: var(--secret-text);
 }
 
 .main-content.secret .secret-toggle-input {
-  background: #2b2d31;
-  border-color: #4a4d52;
+  background: var(--secret-bg);
+  border-color: var(--secret-border);
 }
 
 .main-content.secret .secret-toggle-input:checked {
-  background: #4a4d52;
-  border-color: #4a4d52;
+  background: var(--secret-border);
+  border-color: var(--secret-border);
 }
 
 .main-content.secret .secret-toggle-input::before {
-  background: #ecf0f1;
+  background: var(--secret-text);
 }
 
 .main-content.secret .main-header {
-  border-bottom-color: #4a4d52;
+  border-bottom-color: var(--secret-border);
 }
 
 .main-content.secret .sidebar-open {
-  background: #1e1f22;
-  border-color: #4a4d52;
-  color: #ecf0f1;
+  background: var(--secret-surface);
+  border-color: var(--secret-border);
+  color: var(--secret-text);
 }
 
 .main-content.secret .sidebar-open:hover {
-  background: #2f3136;
+  background: var(--secret-surface-hover);
 }
 
 .main-content.secret .editor {
-  background: #1e1f22;
-  border-color: #4a4d52;
+  background: var(--secret-surface);
+  border-color: var(--secret-border);
 }
 
 .main-content.secret .editor:focus-within {
-  border-color: #95a5a6;
+  border-color: var(--secret-focus-border);
 }
 
 .main-content.secret .editor-highlight {
-  color: #e8eaed;
+  color: var(--secret-editor-text);
 }
 
 .main-content.secret .content-input {
-  caret-color: #e8eaed;
+  caret-color: var(--secret-editor-text);
 }
 
 .main-content.secret .content-input::placeholder {
-  color: #888;
+  color: var(--secret-placeholder);
 }
 
 .main-content.secret .md-heading,
 .main-content.secret .md-link {
-  color: #8ab4f8;
+  color: var(--secret-accent);
 }
 
 .main-content.secret .md-quote {
-  color: #9aa0a6;
+  color: var(--secret-text-muted);
 }
 
 .main-content.secret .md-list {
-  color: #fdd663;
+  color: var(--secret-md-yellow);
 }
 
 .main-content.secret .md-hr {
-  color: #7f8c8d;
+  color: var(--secret-md-hr);
 }
 
 .main-content.secret .md-code {
-  color: #f28b82;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--secret-danger);
+  background: var(--secret-md-code-bg);
 }
 
 .main-content.secret .md-codeblock {
-  color: #c58af9;
+  color: var(--secret-md-purple);
 }
 
 .main-content.secret .md-slash-command {
-  color: #c58af9;
+  color: var(--secret-md-purple);
 }
 
 .main-content.secret .md-code-comment {
-  color: #9aa0a6;
+  color: var(--secret-text-muted);
 }
 
 .main-content.secret .md-code-string {
-  color: #81c995;
+  color: var(--secret-success);
 }
 
 .main-content.secret .md-code-number {
-  color: #fdd663;
+  color: var(--secret-md-yellow);
 }
 
 .main-content.secret .md-code-keyword {
-  color: #f28b82;
+  color: var(--secret-danger);
 }
 
 .main-content.secret .md-bold {
-  color: #f9a875;
+  color: var(--secret-md-orange);
 }
 
 .main-content.secret .md-italic {
-  color: #81c995;
+  color: var(--secret-success);
 }
 
 /* 暗い背景でも見えるよう、シークレットメモでは操作ボタンを明るい色にする */
 .main-content.secret .delete-btn {
-  color: #f28b82;
+  border-color: var(--secret-danger);
+  color: var(--secret-danger);
 }
 
 .main-content.secret .delete-btn:hover {
-  background: rgba(242, 139, 130, 0.15);
+  background: var(--secret-danger-soft);
 }
 
 .main-content.secret .save-btn {
-  color: #81c995;
+  border-color: var(--secret-success);
+  background: transparent;
+  color: var(--secret-success);
 }
 
 .main-content.secret .save-btn:hover {
-  background: rgba(129, 201, 149, 0.15);
+  border-color: var(--secret-success);
+  background: var(--secret-success-soft);
+  color: var(--secret-success);
 }
 
 .main-content.secret .copy-btn {
-  color: #8ab4f8;
+  border-color: var(--secret-accent);
+  color: var(--secret-accent);
 }
 
 .main-content.secret .copy-btn:hover {
-  background: rgba(138, 180, 248, 0.15);
+  background: var(--secret-accent-soft);
 }
 
 /* 画面の大きさを変えないよう、メイン画面の上余白（30px）に横一列で重ねて表示する */
@@ -1251,9 +1270,9 @@ body {
   height: 30px;
   line-height: 30px;
   padding: 0 11px;
-  border: 1px solid #ddd;
-  background-color: #f2f2f2;
-  color: #555;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
   opacity: 0;
   transition: opacity 0.3s ease-in-out;
   font-size: 14px;
@@ -1265,21 +1284,21 @@ body {
 
 /* 操作ボタンと同じ色の文字と枠にする */
 .log-message[data-kind='save'] {
-  border-color: #27ae60;
-  background-color: #eafaf1;
-  color: #27ae60;
+  border-color: var(--success);
+  background-color: var(--success-soft);
+  color: var(--success);
 }
 
 .log-message[data-kind='delete'] {
-  border-color: #e74c3c;
-  background-color: #fdedec;
-  color: #e74c3c;
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+  color: var(--danger);
 }
 
 .log-message[data-kind='copy'] {
-  border-color: #2980b9;
-  background-color: #eaf4fb;
-  color: #2980b9;
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
 .copy-btn,
@@ -1287,35 +1306,53 @@ body {
 .delete-btn {
   padding: 6px;
   border: 1px solid;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
   font-size: 15px;
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.copy-btn:focus-visible,
+.save-btn:focus-visible,
+.delete-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .delete-btn {
-  color: #e74c3c;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .delete-btn:hover {
-  background: #fdedec;
+  background: var(--danger-soft);
 }
 
+/* 「保存」を唯一の主操作として塗りつぶしにする */
 .save-btn {
-  color: #27ae60;
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--accent-text);
 }
 
 .save-btn:hover {
-  background: #eafaf1;
+  border-color: var(--success-hover);
+  background: var(--success-hover);
+  color: var(--accent-text);
 }
 
 .copy-btn {
-  color: #2980b9;
+  border-color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .copy-btn:hover {
-  background: #eaf4fb;
+  background: var(--accent-soft);
 }
 
 /* スクロールバーのスタイル */

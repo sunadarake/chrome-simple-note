@@ -10,21 +10,41 @@
   --accent: #3498db;
   --accent-hover: #2980b9;
   --accent-text: #ffffff;
+  --accent-soft: #eaf4fb;
   --danger: #e74c3c;
   --danger-soft: #fdedec;
   --success: #27ae60;
   --success-hover: #1e8449;
   --success-soft: #eafaf1;
+  --selection-bg: rgba(52, 152, 219, 0.3);
 
   /* シークレットメモ用の暗い配色 */
   --secret-bg: #2b2d31;
   --secret-bg-hover: #1e1f22;
   --secret-surface: #1e1f22;
+  --secret-surface-hover: #2f3136;
   --secret-border: #4a4d52;
   --secret-text: #ecf0f1;
   --secret-text-muted: #9aa0a6;
+  --secret-editor-text: #e8eaed;
+  --secret-label-bg: #1e1e1e;
+  --secret-placeholder: #888888;
+  --secret-focus-border: #95a5a6;
   --secret-item: #e4e6e8;
   --secret-item-hover: #d9dcde;
+
+  /* 暗い背景でも見える明るい操作色とマークダウン色 */
+  --secret-danger: #f28b82;
+  --secret-danger-soft: rgba(242, 139, 130, 0.15);
+  --secret-success: #81c995;
+  --secret-success-soft: rgba(129, 201, 149, 0.15);
+  --secret-accent: #8ab4f8;
+  --secret-accent-soft: rgba(138, 180, 248, 0.15);
+  --secret-md-yellow: #fdd663;
+  --secret-md-purple: #c58af9;
+  --secret-md-orange: #f9a875;
+  --secret-md-hr: #7f8c8d;
+  --secret-md-code-bg: rgba(255, 255, 255, 0.08);
 
   /* 角丸は 3 段階 */
   --radius-sm: 6px;
