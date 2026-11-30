@@ -2,10 +2,16 @@
 name: refactor
 description: 安全な小さいリファクタリングを実行し、要判断の案は一覧で確認する
 argument-hint: [対象のファイル・ディレクトリ（複数可、省略時は自動）]
-allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git checkout:*), Read, Glob, Grep, Edit, Bash
+allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git checkout:*), Read, Glob, Grep, Edit, Bash, Agent
 ---
 
 リファクタリングしてください。対象: `$ARGUMENTS`
+
+## 実行方法
+- メインは自分で作業しない。サブエージェント (Claude Code: Subagent / `Agent` ツール、OpenCode: Subagent / `task` ツール。`subagent_type` は `general`) で実行させる
+- サブエージェントへの指示: 対象と、この skill の「対象の決め方」から「ルール」までをそのまま渡す。🟡 は実行せず、番号つき一覧で報告して終わるよう伝える
+- メインはサブエージェントの報告を、そのまま利用者に伝える
+- 利用者が 🟡 の番号を選んだら、新しいサブエージェントにその番号の案と「検証方法」「ルール」を渡して実行させる
 
 ## 対象の決め方
 - 引数があれば、そのファイル・ディレクトリ（スペース区切りで複数可）だけを対象にする
@@ -23,7 +29,7 @@ allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git checkout:*), Read,
 1. 対象のコードを読み、リファクタリングの候補を洗い出す
 2. 🟢 を1件ずつ変更し、そのたびに検証する。失敗したらその1件だけ戻して 🟡 に回す
 3. 🟡 は実行せず、番号つきの一覧にして報告する
-4. 利用者が選んだ番号だけ実行する（実行後は同じく検証する）
+4. 利用者が選んだ番号だけ、新しいサブエージェントで実行する（実行後は同じく検証する）
 
 ## 分類
 - 🟢 実行する（安全）
@@ -40,6 +46,8 @@ allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git checkout:*), Read,
   - 安全か迷うもの
 
 ## 報告（箇条書き、全体で20行以内、🟢 → 🟡 の順）
+報告・質問は日本語で書く。
+
 - `🟢 ファイル:行 - 実行した内容`
 - `🟡 N. ファイル:行 - 案（理由）`
 

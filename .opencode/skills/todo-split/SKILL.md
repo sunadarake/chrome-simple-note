@@ -1,8 +1,6 @@
 ---
-name: todo-plan-split
+name: todo-split
 description: 依頼を複数 TODO に分け、質問しながら todo/ に作成する
-argument-hint: <実装したい内容(複数の機能・作業を含んでよい)>
-allowed-tools: Bash(ls:*), Bash(tail:*), Read, Glob, Grep, Write, AskUserQuestion
 ---
 
 ## 依頼内容
@@ -47,5 +45,7 @@ $ARGUMENTS
 
 ## 注意
 - 計画の作成のみ行い、コードの実装はしないこと
+- 「テスト・確認方法」に E2E テストを入れる場合は、追加した機能の部分だけにする
 - 質問は調査後に行い、コードを読めば分かることは聞かないこと
 - 作成後、各ファイルのパスと計画の要約を報告すること
+- 報告・質問は日本語で書くこと
