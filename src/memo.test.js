@@ -663,6 +663,15 @@ describe('ヘルプ', () => {
     expect(q('.shortcut-keycap').textContent).toBe('Ctrl+C');
   });
 
+  it('設定パネルと同じカード構造で表示する', () => {
+    start();
+    q('.help-btn').click();
+    expect(q('.help-panel .help-body')).not.toBeNull();
+    expect(
+      document.querySelectorAll('.help-body .settings-section'),
+    ).toHaveLength(2);
+  });
+
   it('「閉じる」で元のメモ画面に戻る', () => {
     start();
     q('.help-btn').click();

@@ -343,7 +343,7 @@ body {
 }
 
 .shortcut-table tr {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
 }
 
 .shortcut-table tbody tr:last-child {
@@ -351,18 +351,18 @@ body {
 }
 
 .shortcut-table thead th {
-  padding: 0 0 6px;
-  border-bottom: 1px solid #ddd;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   font-size: 12px;
   font-weight: 400;
-  color: #999;
+  color: var(--text-muted);
 }
 
 /* キーの列は一番長いキーに合わせて縮め、動作の説明に幅を回す */
 .shortcut-keys {
   width: 1%;
-  padding: 7px 16px 7px 0;
+  padding: 8px 16px 8px 0;
   text-align: left;
   vertical-align: top;
   white-space: nowrap;
@@ -370,27 +370,27 @@ body {
 
 .shortcut-keycap {
   display: inline-block;
-  padding: 2px 6px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #fafafa;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   font-family: monospace;
   font-size: 14px;
   font-weight: 400;
-  color: #333;
+  color: var(--text);
 }
 
 .shortcut-description {
-  padding: 9px 0 7px;
+  padding: 8px 0;
   vertical-align: top;
   font-size: 14px;
-  color: #555;
+  color: var(--text);
 }
 
 .help-version {
   margin: 0;
-  font-size: 15px;
-  color: #333;
+  font-size: 14px;
+  color: var(--text-muted);
 }
 
 /* 全メモ検索。設定パネルと同じ見出しを使う */
@@ -768,6 +768,70 @@ body {
 .settings-panel select:focus-visible,
 .settings-panel input[type='number']:focus-visible,
 .settings-panel button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ヘルプ画面。設定パネルと同じ幅・カード・固定見出しにそろえる */
+.help-panel {
+  background: var(--bg);
+}
+
+.help-panel .settings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  background: var(--bg);
+}
+
+.help-panel .help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.help-panel .settings-section {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.help-panel .settings-section h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.help-panel .settings-close-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.help-panel .settings-close-btn:hover {
+  background: var(--bg);
+}
+
+.help-panel .settings-close-btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
