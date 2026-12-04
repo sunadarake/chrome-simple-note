@@ -16,6 +16,7 @@ export const SHORTCUTS = [
   { keys: 'Ctrl+J', description: '次のメモを開く' },
   { keys: 'Ctrl+K', description: '前のメモを開く' },
   { keys: 'Ctrl+,', description: '設定を開く' },
+  { keys: 'Ctrl+D', description: 'このメモを削除' },
   { keys: 'Delete', description: 'このメモを削除' },
 ];
 
@@ -127,6 +128,11 @@ export function initShortcuts({
     if (withCtrl && name === ',') {
       key.preventDefault();
       openSettings();
+      return;
+    }
+    if (withCtrl && name === 'd' && !key.shiftKey) {
+      key.preventDefault();
+      remove();
       return;
     }
     if (key.key === 'Delete') {

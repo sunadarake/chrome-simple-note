@@ -601,6 +601,15 @@ describe('キーボードショートカット', () => {
     expect(stored(storage)).toEqual([]);
   });
 
+  it('本文の入力中でも Ctrl+D でメモを削除する', () => {
+    const confirm = vi.fn(() => true);
+    const storage = start({ memos: [memo(1, 'a')], confirm });
+    q('.content-input').focus();
+    pressKey('d', { ctrlKey: true });
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(stored(storage)).toEqual([]);
+  });
+
   it('設定パネルを開いている間はショートカットが効かない', () => {
     const storage = start({ memos: [memo(1, 'a')] });
     q('.settings-btn').click();
@@ -625,7 +634,7 @@ describe('ヘルプ', () => {
     expect(q('.editor').hidden).toBe(true);
   });
 
-  it('14個のショートカットとバージョンを表示する', () => {
+  it('15個のショートカットとバージョンを表示する', () => {
     start();
     q('.help-btn').click();
     expect(
@@ -646,6 +655,7 @@ describe('ヘルプ', () => {
       'Ctrl+J',
       'Ctrl+K',
       'Ctrl+,',
+      'Ctrl+D',
       'Delete',
     ]);
     expect(q('.help-version').textContent).toBe('v1.2.3');

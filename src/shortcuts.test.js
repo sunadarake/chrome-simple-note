@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 describe('shortcuts', () => {
-  it('ヘルプ向けの一覧に14個のキーを持つ', () => {
+  it('ヘルプ向けの一覧に15個のキーを持つ', () => {
     expect(SHORTCUTS.map((s) => s.keys)).toEqual([
       'Ctrl+C',
       'Ctrl+S',
@@ -57,6 +57,7 @@ describe('shortcuts', () => {
       'Ctrl+J',
       'Ctrl+K',
       'Ctrl+,',
+      'Ctrl+D',
       'Delete',
     ]);
   });
@@ -118,6 +119,20 @@ describe('shortcuts', () => {
     const event = press(root, 'Delete');
     expect(remove).toHaveBeenCalledOnce();
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('Ctrl+D で削除し、ブックマーク追加を止める', () => {
+    const { root, remove } = setup();
+    const event = press(root, 'd', { ctrlKey: true });
+    expect(remove).toHaveBeenCalledOnce();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('Ctrl+Shift+D は削除に使わない', () => {
+    const { root, remove } = setup();
+    const event = press(root, 'D', { ctrlKey: true, shiftKey: true });
+    expect(remove).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('Ctrl+O で新しいメモを作成し、ファイルを開く動作を止める', () => {
@@ -183,6 +198,7 @@ describe('shortcuts', () => {
       ['j', { ctrlKey: true }],
       ['k', { ctrlKey: true }],
       [',', { ctrlKey: true }],
+      ['d', { ctrlKey: true }],
       ['Delete', {}],
     ]) {
       expect(press(root, key, init).defaultPrevented).toBe(false);
