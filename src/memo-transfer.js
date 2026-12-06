@@ -1,5 +1,3 @@
-import { titleOf } from './memo-store.js';
-
 const FORMAT_VERSION = 1;
 
 /**
@@ -32,11 +30,11 @@ export function exportMemos(memos, now) {
 
 /**
  * 取り込むメモは、ファイルに secret があっても通常メモにする
+ * タイトルは呼び出し側が retitle で作り直すので、ここでは作らない
  * @param {string} text
- * @param {number} titleLength
  * @returns {import('./memo-store.js').Memo[]}
  */
-export function parseImport(text, titleLength) {
+export function parseImport(text) {
   let data;
   try {
     data = JSON.parse(text);
@@ -57,10 +55,7 @@ export function parseImport(text, titleLength) {
       }
       return {
         id: item.id,
-        title:
-          typeof item.title === 'string'
-            ? item.title
-            : titleOf(item.content, titleLength),
+        title: typeof item.title === 'string' ? item.title : '',
         content: item.content,
         customTitle:
           typeof item.customTitle === 'string'

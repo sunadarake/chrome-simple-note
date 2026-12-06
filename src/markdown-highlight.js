@@ -61,11 +61,9 @@ function highlightSlashCommand(line, highlightRest) {
 
 /** @param {string} text */
 function highlightCode(text) {
-  return (
-    highlightSlashCommand(text, (rest) =>
-      highlightMatches(rest, CODE_PATTERN, CODE_CLASSES),
-    ) ?? highlightMatches(text, CODE_PATTERN, CODE_CLASSES)
-  );
+  const highlightTokens = (/** @type {string} */ part) =>
+    highlightMatches(part, CODE_PATTERN, CODE_CLASSES);
+  return highlightSlashCommand(text, highlightTokens) ?? highlightTokens(text);
 }
 
 /** @param {string} text */

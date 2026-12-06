@@ -103,14 +103,17 @@ body {
   margin-bottom: 10px;
 }
 
+/* 目の色は、おばけが載る背景色に合わせる */
 .secret-memo-btn {
   background: var(--secret-bg);
   border-color: var(--secret-bg);
+  --ghost-eye: var(--secret-bg);
 }
 
 .secret-memo-btn:hover {
   background: var(--secret-bg-hover);
   border-color: var(--secret-bg-hover);
+  --ghost-eye: var(--secret-bg-hover);
 }
 
 .new-memo-icon,
@@ -184,6 +187,7 @@ body {
 
 .memo-item.secret {
   background: var(--secret-item);
+  --ghost-eye: var(--secret-item);
 }
 
 .unsaved-icon {
@@ -202,34 +206,17 @@ body {
   fill: currentColor;
 }
 
-/* 目の色は、おばけが載る背景色に合わせる */
-.memo-item.secret {
-  --ghost-eye: var(--secret-item);
-}
-
-.memo-item.secret:hover,
-.memo-item.secret.active {
-  --ghost-eye: var(--secret-item-hover);
-}
-
-.secret-memo-btn {
-  --ghost-eye: var(--secret-bg);
-}
-
-.secret-memo-btn:hover {
-  --ghost-eye: var(--secret-bg-hover);
-}
-
 .secret-label {
   --ghost-eye: var(--secret-label-bg);
 }
 
-.memo-item.secret:hover {
+.memo-item.secret:hover,
+.memo-item.secret.active {
   background: var(--secret-item-hover);
+  --ghost-eye: var(--secret-item-hover);
 }
 
 .memo-item.secret.active {
-  background: var(--secret-item-hover);
   border-left-color: var(--secret-border);
 }
 
@@ -329,14 +316,22 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  background: var(--bg);
 }
 
+/* 見出しをカードと同じ幅にそろえ、スクロール中も上に残す */
 .settings-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
   border-bottom: 1px solid #eee;
-  margin-bottom: 6px;
+  background: var(--bg);
 }
 
 .settings-title {
@@ -347,37 +342,35 @@ body {
   min-height: 40px;
 }
 
+.settings-body,
+.help-body,
+.search-body {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.settings-body,
+.help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .settings-section {
-  padding: 12px 6px;
-  border-bottom: 1px solid #eee;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .settings-section h2 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #666;
-}
-
-.settings-hint {
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 13px;
-  color: #888;
-}
-
-/* 自動保存の設定を通常メモとシークレットメモで分けて見せる */
-.settings-kind {
-  margin-bottom: 12px;
-}
-
-.settings-kind:last-child {
-  margin-bottom: 0;
-}
-
-.settings-kind-title {
-  margin-bottom: 6px;
-  font-size: 13px;
-  color: #999;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
 }
 
 /* ヘルプ画面。設定パネルと同じ見出し・セクションを使う */
@@ -435,51 +428,6 @@ body {
   margin: 0;
   font-size: 14px;
   color: var(--text-muted);
-}
-
-/* 全メモ検索。設定パネルと同じ幅・固定見出し・トークンにそろえる */
-.search-panel {
-  background: var(--bg);
-}
-
-.search-panel .settings-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px 0;
-  background: var(--bg);
-}
-
-.search-panel .search-body {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.search-panel .settings-close-btn {
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.search-panel .settings-close-btn:hover {
-  background: var(--bg);
-}
-
-.search-panel .settings-close-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .search-panel-label {
@@ -604,71 +552,6 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
-  font-size: 15px;
-}
-
-.settings-close-btn,
-.export-btn,
-.import-btn,
-.delete-all-btn,
-.save-settings-btn,
-.reset-settings-btn,
-.settings-panel select,
-.settings-panel input[type='number'] {
-  padding: 6px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: transparent;
-  color: #333;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.settings-panel input[type='number'] {
-  width: 60px;
-  cursor: text;
-}
-
-.settings-close-btn:hover,
-.export-btn:hover,
-.import-btn:hover,
-.save-settings-btn:hover,
-.reset-settings-btn:hover {
-  background: #eee;
-}
-
-.delete-all-btn {
-  border-color: #e74c3c;
-  color: #e74c3c;
-}
-
-.delete-all-btn:hover {
-  background: #fdedec;
-}
-
-.save-settings-btn {
-  border-color: #27ae60;
-  color: #27ae60;
-}
-
-.save-settings-btn:hover {
-  background: #eafaf1;
-}
-
-.reset-settings-btn {
-  border-color: #e74c3c;
-  color: #e74c3c;
-}
-
-.reset-settings-btn:hover {
-  background: #fdedec;
-}
-
-.settings-panel select:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .settings-actions {
@@ -676,47 +559,7 @@ body {
   gap: 8px;
 }
 
-/* 設定パネル。ui-flat-tokens のトークンでカードとフォーム部品を整える */
-.settings-panel {
-  background: var(--bg);
-}
-
-/* 見出しをカードと同じ幅にそろえ、スクロール中も上に残す */
-.settings-panel .settings-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px 0;
-  background: var(--bg);
-}
-
-.settings-panel .settings-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.settings-panel .settings-section {
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.settings-panel .settings-section h2 {
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
-}
-
+/* 設定パネル。自動保存の設定は通常メモとシークレットメモで分けて見せる */
 .settings-panel .settings-kind {
   margin-bottom: 12px;
   padding: 12px;
@@ -839,7 +682,7 @@ body {
   border-color: var(--border);
 }
 
-.settings-panel .settings-close-btn,
+.settings-close-btn,
 .settings-panel .export-btn,
 .settings-panel .import-btn,
 .settings-panel .delete-all-btn,
@@ -859,7 +702,7 @@ body {
     box-shadow 0.2s ease;
 }
 
-.settings-panel .settings-close-btn:hover,
+.settings-close-btn:hover,
 .settings-panel .export-btn:hover,
 .settings-panel .import-btn:hover {
   background: var(--bg);
@@ -898,74 +741,11 @@ body {
   margin-left: auto;
 }
 
+.settings-close-btn:focus-visible,
 .settings-panel input[type='checkbox']:focus-visible,
 .settings-panel select:focus-visible,
 .settings-panel input[type='number']:focus-visible,
 .settings-panel button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-/* ヘルプ画面。設定パネルと同じ幅・カード・固定見出しにそろえる */
-.help-panel {
-  background: var(--bg);
-}
-
-.help-panel .settings-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px 0;
-  background: var(--bg);
-}
-
-.help-panel .help-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-.help-panel .settings-section {
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.help-panel .settings-section h2 {
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
-}
-
-.help-panel .settings-close-btn {
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.help-panel .settings-close-btn:hover {
-  background: var(--bg);
-}
-
-.help-panel .settings-close-btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }

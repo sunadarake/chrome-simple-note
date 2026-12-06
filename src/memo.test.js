@@ -519,6 +519,16 @@ describe('キーボードショートカット', () => {
     expect(q('.content-input').value).toBe('a');
   });
 
+  it('アンドゥできるのは直近の100件まで', () => {
+    start({ memos: [memo(1, 'v0')] });
+    for (let i = 1; i <= 101; i++) typeContent(`v${i}`);
+    for (let i = 0; i < 100; i++) pressKey('z', { ctrlKey: true });
+    expect(q('.content-input').value).toBe('v1');
+    pressKey('z', { ctrlKey: true });
+    expect(q('.content-input').value).toBe('v1');
+    expect(q('.log-message').textContent).toBe('これ以上元に戻せません');
+  });
+
   it('Ctrl+F と Ctrl+P で検索欄にフォーカスする', () => {
     start({ memos: [memo(1, 'a')] });
     const event = pressKey('f', { ctrlKey: true });
@@ -1594,6 +1604,12 @@ describe('インポート', () => {
     await importFile(
       file([{ ...memo(1, 'あ'.repeat(40)), title: '古いタイトル' }]),
     );
+    expect(stored(storage).find((m) => m.id === 1).title).toBe('あ'.repeat(30));
+  });
+
+  it('タイトルがないファイルは、本文から今の文字数でタイトルを作る', async () => {
+    const storage = start({ memos: [memo(2, 'b')] });
+    await importFile(file([{ id: 1, content: 'あ'.repeat(40) }]));
     expect(stored(storage).find((m) => m.id === 1).title).toBe('あ'.repeat(30));
   });
 

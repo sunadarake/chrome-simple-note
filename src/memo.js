@@ -14,6 +14,7 @@ import {
 import {
   DEFAULT_SETTINGS,
   LOG_DISPLAY_RANGE,
+  clampNumber,
   loadSettings,
   saveSettings,
 } from './settings.js';
@@ -21,6 +22,7 @@ import { SHORTCUTS, initShortcuts } from './shortcuts.js';
 import { loadMemos, saveMemos } from './storage.js';
 
 const UNDO_LIMIT = 100;
+const UNTITLED = '無題のメモ';
 const SECRET_ICON = '<svg aria-hidden="true"><use href="#ghost" /></svg>';
 
 /**
@@ -147,16 +149,20 @@ export function initMemoApp({
     return icon;
   }
 
+  // タイトル編集中は、確定前の入力も未保存の変更として扱う
+  function pendingCustomTitle() {
+    return editingTitle ? titleInput.value.trim() : customTitle;
+  }
+
   // 一覧の印は保存済みの内容と比べる。一覧に出すため差し替えた displayMemos の内容とは比べない
   /** @param {{ id: number }} memo */
   function isUnsaved(memo) {
     const saved = memos.find((m) => m.id === memo.id);
     if (!saved || saved.secret) return false;
     if (saved.id === currentId) {
-      const title = editingTitle ? titleInput.value.trim() : customTitle;
       return (
         contentInput.value !== saved.content ||
-        title !== (saved.customTitle ?? '')
+        pendingCustomTitle() !== (saved.customTitle ?? '')
       );
     }
     return drafts.has(saved.id);
@@ -177,6 +183,12 @@ export function initMemoApp({
     });
   }
 
+  /** @param {number} id */
+  function openMemo(id) {
+    showPanel(null);
+    loadMemo(id);
+  }
+
   function renderMemoList() {
     memoList.innerHTML = '';
     for (const memo of filterMemos(displayMemos(), searchInput.value)) {
@@ -192,13 +204,10 @@ export function initMemoApp({
       if (isUnsaved(memo)) {
         memoItem.append(unsavedIcon());
       }
-      memoItem.append(memo.title || '無題のメモ');
+      memoItem.append(memo.title || UNTITLED);
       // 一覧では先頭20文字しか見えないので、ツールチップで1行目を全部見せる
       memoItem.title = memo.content.split('\n')[0];
-      memoItem.addEventListener('click', () => {
-        closePanels();
-        loadMemo(memo.id);
-      });
+      memoItem.addEventListener('click', () => openMemo(memo.id));
       memoList.appendChild(memoItem);
     }
   }
@@ -227,7 +236,7 @@ export function initMemoApp({
       if (memo.secret) {
         title.append(secretIcon());
       }
-      title.append(memo.title || '無題のメモ');
+      title.append(memo.title || UNTITLED);
       const preview = document.createElement('span');
       preview.className = 'search-result-preview';
       const snippet = snippetFor(memo.content, term);
@@ -240,10 +249,7 @@ export function initMemoApp({
         preview.textContent = memo.content.trim().split('\n')[0];
       }
       row.append(title, preview);
-      row.addEventListener('click', () => {
-        closePanels();
-        loadMemo(memo.id);
-      });
+      row.addEventListener('click', () => openMemo(memo.id));
       searchResults.appendChild(row);
     }
   }
@@ -268,6 +274,12 @@ export function initMemoApp({
     });
   }
 
+  /** @param {boolean} secret */
+  function showSecretStyle(secret) {
+    mainContent.classList.toggle('secret', secret);
+    secretLabel.hidden = !secret;
+  }
+
   /** @param {number} id */
   function loadMemo(id) {
     const memo = memos.find((m) => m.id === id);
@@ -276,8 +288,7 @@ export function initMemoApp({
     const draft = drafts.get(id);
     const savedCustomTitle = memo.customTitle ?? '';
     currentId = id;
-    mainContent.classList.toggle('secret', Boolean(memo.secret));
-    secretLabel.hidden = !memo.secret;
+    showSecretStyle(Boolean(memo.secret));
     secretToggleInput.checked = Boolean(memo.secret);
     contentInput.value = draft ? draft.content : memo.content;
     updateHighlight();
@@ -289,9 +300,7 @@ export function initMemoApp({
     redoHistory = [];
     undoValue = contentInput.value;
     editingTitle = false;
-    titleInput.hidden = true;
-    titleDisplay.hidden = false;
-    updateTitleDisplay();
+    showTitleDisplay();
     renderMemoList();
     contentInput.focus();
   }
@@ -305,6 +314,12 @@ export function initMemoApp({
     titleDisplay.textContent =
       titleFor(contentInput.value, customTitle, settings.titleLength) ||
       '新しいメモ';
+  }
+
+  function showTitleDisplay() {
+    titleInput.hidden = true;
+    titleDisplay.hidden = false;
+    updateTitleDisplay();
   }
 
   function refreshEditor() {
@@ -345,9 +360,7 @@ export function initMemoApp({
     if (!editingTitle) return;
     editingTitle = false;
     if (commit) customTitle = titleInput.value.trim();
-    titleInput.hidden = true;
-    titleDisplay.hidden = false;
-    updateTitleDisplay();
+    showTitleDisplay();
     if (commit) scheduleAutoSave();
     refreshCurrentUnsavedIcon();
   }
@@ -386,15 +399,20 @@ export function initMemoApp({
     }
   }
 
-  function persistCurrentContent() {
-    if (currentId === null) return;
+  /** @param {number} id */
+  function applyEditorContent(id) {
     memos = updateContent(
       memos,
-      currentId,
+      id,
       contentInput.value,
       settings.titleLength,
       customTitle,
     );
+  }
+
+  function persistCurrentContent() {
+    if (currentId === null) return;
+    applyEditorContent(currentId);
     saveMemos(storage, sessionStorage, memos);
     drafts.delete(currentId);
     renderMemoList();
@@ -427,13 +445,7 @@ export function initMemoApp({
     if (editingTitle) endTitleEdit(true);
     const secret = !memo.secret;
     secretToggleInput.checked = secret;
-    memos = updateContent(
-      memos,
-      currentId,
-      contentInput.value,
-      settings.titleLength,
-      customTitle,
-    );
+    applyEditorContent(currentId);
     memos = memos.map((m) => (m.id === currentId ? { ...m, secret } : m));
     // memos は今の画面の内容に更新したので、古い draft は残さない
     drafts.delete(currentId);
@@ -443,18 +455,16 @@ export function initMemoApp({
       lastContent = contentInput.value;
       lastCustomTitle = customTitle;
     }
-    mainContent.classList.toggle('secret', secret);
-    secretLabel.hidden = !secret;
+    showSecretStyle(secret);
     renderMemoList();
   }
 
   function deleteMemo() {
     const memo = memos.find((m) => m.id === currentId);
     if (!memo) return;
-    const kind = memo.secret ? 'secret' : 'normal';
     if (
-      settings.confirmDelete[kind] &&
-      !confirm(`"${memo.title || '無題のメモ'}" を削除します。よろしいですか？`)
+      settings.confirmDelete[currentKind()] &&
+      !confirm(`"${memo.title || UNTITLED}" を削除します。よろしいですか？`)
     ) {
       return;
     }
@@ -490,11 +500,15 @@ export function initMemoApp({
     showLogMessage(`${count}件のメモを削除しました`, 'delete');
   }
 
+  function pushUndoHistory() {
+    undoHistory.push(undoValue);
+    if (undoHistory.length > UNDO_LIMIT) undoHistory.shift();
+  }
+
   function handleContentInput() {
     // 入力のたびに直前の本文を積む
     if (contentInput.value !== undoValue) {
-      undoHistory.push(undoValue);
-      if (undoHistory.length > UNDO_LIMIT) undoHistory.shift();
+      pushUndoHistory();
       redoHistory = [];
       undoValue = contentInput.value;
     }
@@ -519,8 +533,7 @@ export function initMemoApp({
       showLogMessage('これ以上やり直せません');
       return;
     }
-    undoHistory.push(undoValue);
-    if (undoHistory.length > UNDO_LIMIT) undoHistory.shift();
+    pushUndoHistory();
     undoValue = next;
     contentInput.value = next;
     refreshEditor();
@@ -550,8 +563,7 @@ export function initMemoApp({
     // 画面を作り直したテストで、古いリスナーが動かないようにする
     if (!container.isConnected || currentId === null) return;
     if (!settings.confirmDelete[currentKind()]) return;
-    // タイトル編集中は、確定前の入力も未保存の変更として扱う
-    const pendingTitle = editingTitle ? titleInput.value.trim() : customTitle;
+    const pendingTitle = pendingCustomTitle();
     if (
       contentInput.value === lastContent &&
       pendingTitle === lastCustomTitle
@@ -601,7 +613,7 @@ export function initMemoApp({
     showLogMessage(`${count}件をエクスポートしました`);
   }
 
-  // 設定・ヘルプを開いている間は、メモのタイトル行とエディタを隠す
+  // 設定・ヘルプ・全メモ検索を開いている間は、メモのタイトル行とエディタを隠す
   function syncMainVisibility() {
     const panelOpen =
       !settingsPanel.hidden || !helpPanel.hidden || !searchPanel.hidden;
@@ -611,55 +623,24 @@ export function initMemoApp({
   }
 
   /**
-   * 設定とヘルプは同時に開かない
-   * @param {boolean} open
+   * パネルは同時に1つだけ開く
+   * @param {HTMLElement | null} panel 開くパネル。null ならすべて閉じる
    */
-  function setSettingsOpen(open) {
-    settingsPanel.hidden = !open;
-    settingsBtn.setAttribute('aria-expanded', String(open));
-    if (open) {
-      helpPanel.hidden = true;
-      helpBtn.setAttribute('aria-expanded', 'false');
-      searchPanel.hidden = true;
+  function showPanel(panel) {
+    for (const each of [settingsPanel, helpPanel, searchPanel]) {
+      each.hidden = each !== panel;
     }
-    syncMainVisibility();
-  }
-
-  /** @param {boolean} open */
-  function setHelpOpen(open) {
-    helpPanel.hidden = !open;
-    helpBtn.setAttribute('aria-expanded', String(open));
-    if (open) {
-      settingsPanel.hidden = true;
-      settingsBtn.setAttribute('aria-expanded', 'false');
-      searchPanel.hidden = true;
-    }
-    syncMainVisibility();
-  }
-
-  /** @param {boolean} open */
-  function setSearchOpen(open) {
-    searchPanel.hidden = !open;
-    if (open) {
-      setSettingsOpen(false);
-      setHelpOpen(false);
-    }
+    settingsBtn.setAttribute('aria-expanded', String(!settingsPanel.hidden));
+    helpBtn.setAttribute('aria-expanded', String(!helpPanel.hidden));
     syncMainVisibility();
   }
 
   // 開くたびに前の検索語を消して、入力欄から始める
   function openSearch() {
-    setSearchOpen(true);
+    showPanel(searchPanel);
     searchPanelInput.value = '';
     renderSearchResults();
     searchPanelInput.focus();
-  }
-
-  // メモを開くときは、未保存の設定変更を捨ててパネルを閉じる
-  function closePanels() {
-    setSettingsOpen(false);
-    setHelpOpen(false);
-    setSearchOpen(false);
   }
 
   function focusSearch() {
@@ -681,18 +662,9 @@ export function initMemoApp({
 
   /** @returns {boolean} 閉じるものがあったら true */
   function handleEscape() {
-    if (!settingsPanel.hidden) {
-      setSettingsOpen(false);
-      contentInput.focus();
-      return true;
-    }
-    if (!helpPanel.hidden) {
-      setHelpOpen(false);
-      contentInput.focus();
-      return true;
-    }
-    if (!searchPanel.hidden) {
-      setSearchOpen(false);
+    // エディタが隠れているのは、いずれかのパネルを開いている間
+    if (editor.hidden) {
+      showPanel(null);
       contentInput.focus();
       return true;
     }
@@ -771,6 +743,12 @@ export function initMemoApp({
     saveMemos(storage, sessionStorage, memos);
   }
 
+  function refreshTitles() {
+    retitleAll();
+    renderMemoList();
+    updateTitleDisplay();
+  }
+
   // 変更はすぐ画面に反映し、保存ボタンで保存先に書く
   function changeSettings() {
     settings.autoSave.normal = normalAutoSaveInput.checked;
@@ -782,19 +760,17 @@ export function initMemoApp({
     settings.fontSize = Number(fontSizeInput.value);
     settings.titleLength = Number(titleLengthInput.value);
     // 空欄・数値以外は既定値、範囲外は範囲内に丸めて、入力欄にも戻す
-    const seconds = Number.parseFloat(logDisplayInput.value);
-    settings.logDisplayMs = Number.isNaN(seconds)
-      ? DEFAULT_SETTINGS.logDisplayMs
-      : Math.min(
-          LOG_DISPLAY_RANGE.max,
-          Math.max(LOG_DISPLAY_RANGE.min, Math.round(seconds * 1000)),
-        );
+    // ミリ秒に直してから丸めると、巨大な値が Infinity になって既定値になるので、秒のまま丸める
+    const seconds = clampNumber(
+      Number.parseFloat(logDisplayInput.value),
+      { min: LOG_DISPLAY_RANGE.min / 1000, max: LOG_DISPLAY_RANGE.max / 1000 },
+      DEFAULT_SETTINGS.logDisplayMs / 1000,
+    );
+    settings.logDisplayMs = Math.round(seconds * 1000);
     logDisplayInput.value = String(settings.logDisplayMs / 1000);
     cancelAutoSaveIfOff();
     applySettings();
-    retitleAll();
-    renderMemoList();
-    updateTitleDisplay();
+    refreshTitles();
   }
 
   function saveSettingsFromPanel() {
@@ -804,17 +780,10 @@ export function initMemoApp({
 
   function resetSettings() {
     if (!confirm('設定をデフォルトに戻します。よろしいですか？')) return;
-    settings.autoSave = { ...DEFAULT_SETTINGS.autoSave };
-    settings.autoSaveDelayMs = { ...DEFAULT_SETTINGS.autoSaveDelayMs };
-    settings.confirmDelete = { ...DEFAULT_SETTINGS.confirmDelete };
-    settings.fontSize = DEFAULT_SETTINGS.fontSize;
-    settings.titleLength = DEFAULT_SETTINGS.titleLength;
-    settings.logDisplayMs = DEFAULT_SETTINGS.logDisplayMs;
+    Object.assign(settings, structuredClone(DEFAULT_SETTINGS));
     cancelAutoSaveIfOff();
     showSettings();
-    retitleAll();
-    renderMemoList();
-    updateTitleDisplay();
+    refreshTitles();
     saveSettings(storage, settings);
     showLogMessage('設定をデフォルトに戻しました');
   }
@@ -828,10 +797,7 @@ export function initMemoApp({
     const failures = [];
     for (const file of files) {
       try {
-        const result = mergeMemos(
-          memos,
-          parseImport(await file.text(), settings.titleLength),
-        );
+        const result = mergeMemos(memos, parseImport(await file.text()));
         memos = result.memos;
         added += result.added;
         skipped += result.skipped;
@@ -872,11 +838,11 @@ export function initMemoApp({
     settingsPanel.contains(/** @type {Node | null} */ (event.target));
 
   newMemoBtn.addEventListener('click', () => {
-    closePanels();
+    showPanel(null);
     createNewMemo(false);
   });
   secretMemoBtn.addEventListener('click', () => {
-    closePanels();
+    showPanel(null);
     createNewMemo(true);
   });
   searchInput.addEventListener('input', renderMemoList);
@@ -899,15 +865,15 @@ export function initMemoApp({
   deleteBtn.addEventListener('click', deleteMemo);
   secretToggleInput.addEventListener('change', toggleSecretMemo);
   settingsBtn.addEventListener('click', () =>
-    setSettingsOpen(settingsPanel.hidden === true),
+    showPanel(settingsPanel.hidden ? settingsPanel : null),
   );
-  settingsCloseBtn.addEventListener('click', () => setSettingsOpen(false));
+  settingsCloseBtn.addEventListener('click', () => showPanel(null));
   helpBtn.addEventListener('click', () =>
-    setHelpOpen(helpPanel.hidden === true),
+    showPanel(helpPanel.hidden ? helpPanel : null),
   );
-  helpCloseBtn.addEventListener('click', () => setHelpOpen(false));
+  helpCloseBtn.addEventListener('click', () => showPanel(null));
   searchPanelInput.addEventListener('input', renderSearchResults);
-  searchCloseBtn.addEventListener('click', () => setSearchOpen(false));
+  searchCloseBtn.addEventListener('click', () => showPanel(null));
   for (const input of [
     normalAutoSaveInput,
     normalAutoSaveDelayInput,
@@ -969,7 +935,7 @@ export function initMemoApp({
     focusSearch,
     openSearch,
     moveMemo,
-    openSettings: () => setSettingsOpen(true),
+    openSettings: () => showPanel(settingsPanel),
     escape: handleEscape,
   });
 

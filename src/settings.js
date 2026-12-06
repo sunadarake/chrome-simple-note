@@ -33,7 +33,7 @@ export const DEFAULT_SETTINGS = {
  * @param {{min: number, max: number}} range
  * @param {number} fallback
  */
-function clampNumber(value, range, fallback) {
+export function clampNumber(value, range, fallback) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.min(range.max, Math.max(range.min, value));
 }
