@@ -1,5 +1,5 @@
 ---
-name: refactor
+name: refactor-code
 description: 安全な小さいリファクタリングを実行し、要判断の案は一覧で確認する
 argument-hint: [対象のファイル・ディレクトリ（複数可、省略時は自動）]
 allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git checkout:*), Read, Glob, Grep, Edit, Bash, Agent

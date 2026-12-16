@@ -2,7 +2,7 @@
 name: update-agents-md
 description: AGENTS.mdを更新してからgit commitする
 argument-hint: [AGENTS.md に反映したい内容 (省略可)]
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(git log:*), Read, Glob, Grep, Edit
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(git log:*), Read, Glob, Grep, Edit, Write, Skill
 ---
 
 反映してほしい内容: $ARGUMENTS（空なら変更内容から判断）
@@ -18,6 +18,11 @@ allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git c
 2. 上記の概要を確認し、必要なら `git diff HEAD -- <ファイル>` で差分本文を見て、何が変わったかを把握する
 3. `AGENTS.md` の記述が現在のコードと一致しているか確認し、必要な箇所だけ更新する
 4. `AGENTS.md` を含む変更を `git add` し、`git commit -q` で1つのコミットにまとめる
+
+## docs/ の扱い
+- `AGENTS.md` が 150 行を超えるか、1 行が極端に長い記述が目立つときは、commit の前に Skill ツールで `refactor-agents-md` を実行して整理・分割する
+- 手順 3 の一致確認は `docs/` も対象にし、`git add` にも含める
+- すでに `docs/` に分けてある場合は、該当する `docs/` のファイルを更新し、`AGENTS.md` の肥大化を防ぐ
 
 ## ログ
 - 正常時は出力を小さくし、成功時の詳細は表示しない
