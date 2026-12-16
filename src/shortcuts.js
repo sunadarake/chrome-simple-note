@@ -8,6 +8,7 @@ export const SHORTCUTS = [
   },
   { keys: 'Ctrl+Z', description: 'アンドゥ（本文を1つ前に戻す）' },
   { keys: 'Ctrl+Shift+Z', description: 'リドゥ（アンドゥした本文をやり直す）' },
+  { keys: 'Ctrl+Enter', description: '現在行の下に空行を挿入' },
   { keys: 'Ctrl+O', description: '新しいメモを作成' },
   { keys: 'Ctrl+Shift+O', description: 'シークレットメモを作成' },
   { keys: 'Ctrl+F', description: '検索欄にフォーカス' },
@@ -30,6 +31,7 @@ export const SHORTCUTS = [
  * @param {() => void} deps.toggleSecret 通常メモとシークレットメモを切り替える
  * @param {() => void} deps.undo
  * @param {() => void} deps.redo
+ * @param {() => boolean} deps.insertLineBelow 本文欄で空行を挿入したら true
  * @param {() => void} deps.remove
  * @param {() => void} deps.newMemo
  * @param {() => void} deps.newSecretMemo
@@ -48,6 +50,7 @@ export function initShortcuts({
   toggleSecret,
   undo,
   redo,
+  insertLineBelow,
   remove,
   newMemo,
   newSecretMemo,
@@ -94,6 +97,10 @@ export function initShortcuts({
       } else {
         undo();
       }
+      return;
+    }
+    if (withCtrl && name === 'enter' && !key.shiftKey) {
+      if (insertLineBelow()) key.preventDefault();
       return;
     }
     if (withCtrl && name === 'o') {

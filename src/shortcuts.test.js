@@ -12,6 +12,7 @@ const setup = (overrides = {}) => {
     toggleSecret: vi.fn(),
     undo: vi.fn(),
     redo: vi.fn(),
+    insertLineBelow: vi.fn(() => true),
     remove: vi.fn(),
     newMemo: vi.fn(),
     newSecretMemo: vi.fn(),
@@ -42,13 +43,14 @@ beforeEach(() => {
 });
 
 describe('shortcuts', () => {
-  it('ヘルプ向けの一覧に15個のキーを持つ', () => {
+  it('ヘルプ向けの一覧に16個のキーを持つ', () => {
     expect(SHORTCUTS.map((s) => s.keys)).toEqual([
       'Ctrl+C',
       'Ctrl+S',
       'Ctrl+Shift+S',
       'Ctrl+Z',
       'Ctrl+Shift+Z',
+      'Ctrl+Enter',
       'Ctrl+O',
       'Ctrl+Shift+O',
       'Ctrl+F',
@@ -105,6 +107,29 @@ describe('shortcuts', () => {
     expect(redo).toHaveBeenCalledOnce();
     expect(undo).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('Ctrl+Enter で空行を挿入し、ブラウザの既定動作を止める', () => {
+    const { root, insertLineBelow } = setup();
+    const event = press(root, 'Enter', { ctrlKey: true });
+    expect(insertLineBelow).toHaveBeenCalledOnce();
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('本文欄で挿入しなければ Ctrl+Enter の既定動作は止めない', () => {
+    const { root, insertLineBelow } = setup({
+      insertLineBelow: vi.fn(() => false),
+    });
+    const event = press(root, 'Enter', { ctrlKey: true });
+    expect(insertLineBelow).toHaveBeenCalledOnce();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('Ctrl+Shift+Enter では空行を挿入しない', () => {
+    const { root, insertLineBelow } = setup();
+    const event = press(root, 'Enter', { ctrlKey: true, shiftKey: true });
+    expect(insertLineBelow).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('Ctrl+U はアンドゥに使わない', () => {
@@ -190,6 +215,7 @@ describe('shortcuts', () => {
       ['S', { ctrlKey: true, shiftKey: true }],
       ['z', { ctrlKey: true }],
       ['Z', { ctrlKey: true, shiftKey: true }],
+      ['Enter', { ctrlKey: true }],
       ['o', { ctrlKey: true }],
       ['O', { ctrlKey: true, shiftKey: true }],
       ['f', { ctrlKey: true }],
@@ -208,6 +234,7 @@ describe('shortcuts', () => {
     expect(deps.toggleSecret).not.toHaveBeenCalled();
     expect(deps.undo).not.toHaveBeenCalled();
     expect(deps.redo).not.toHaveBeenCalled();
+    expect(deps.insertLineBelow).not.toHaveBeenCalled();
     expect(deps.remove).not.toHaveBeenCalled();
     expect(deps.newMemo).not.toHaveBeenCalled();
     expect(deps.newSecretMemo).not.toHaveBeenCalled();

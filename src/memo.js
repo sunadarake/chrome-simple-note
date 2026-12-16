@@ -515,6 +515,18 @@ export function initMemoApp({
     refreshEditor();
   }
 
+  // 行の途中でも後ろの文字は動かさず、選択の終端がある行の下に空行を挿入する
+  function insertLineBelow() {
+    if (document.activeElement !== contentInput) return false;
+    const value = contentInput.value;
+    const nextBreak = value.indexOf('\n', contentInput.selectionEnd);
+    const insertAt = nextBreak === -1 ? value.length : nextBreak;
+    contentInput.value = `${value.slice(0, insertAt)}\n${value.slice(insertAt)}`;
+    contentInput.setSelectionRange(insertAt + 1, insertAt + 1);
+    handleContentInput();
+    return true;
+  }
+
   function undoContent() {
     const previous = undoHistory.pop();
     if (previous === undefined) {
@@ -929,6 +941,7 @@ export function initMemoApp({
     toggleSecret: toggleSecretMemo,
     undo: undoContent,
     redo: redoContent,
+    insertLineBelow,
     remove: deleteMemo,
     newMemo: () => createNewMemo(false),
     newSecretMemo: () => createNewMemo(true),

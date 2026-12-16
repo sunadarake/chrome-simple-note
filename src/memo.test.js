@@ -500,6 +500,48 @@ describe('キーボードショートカット', () => {
     expect(q('.log-message').textContent).toBe('これ以上やり直せません');
   });
 
+  it('Ctrl+Enter で現在行の下に空行を挿入し、カーソルを移す', () => {
+    start({ memos: [memo(1, 'abc\ndef')] });
+    const input = q('.content-input');
+    input.focus();
+    input.setSelectionRange(1, 1);
+    const event = pressKey('Enter', { ctrlKey: true });
+    expect(event.defaultPrevented).toBe(true);
+    expect(input.value).toBe('abc\n\ndef');
+    expect(input.selectionStart).toBe(4);
+    expect(input.selectionEnd).toBe(4);
+  });
+
+  it('末尾に改行がない最終行でも Ctrl+Enter で空行ができる', () => {
+    start({ memos: [memo(1, 'abc')] });
+    const input = q('.content-input');
+    input.focus();
+    input.setSelectionRange(1, 1);
+    pressKey('Enter', { ctrlKey: true });
+    expect(input.value).toBe('abc\n');
+    expect(input.selectionStart).toBe(4);
+  });
+
+  it('Ctrl+Enter で挿入した空行は Ctrl+Z で戻せる', () => {
+    start({ memos: [memo(1, 'abc\ndef')] });
+    const input = q('.content-input');
+    input.focus();
+    input.setSelectionRange(1, 1);
+    pressKey('Enter', { ctrlKey: true });
+    expect(input.value).toBe('abc\n\ndef');
+    pressKey('z', { ctrlKey: true });
+    expect(input.value).toBe('abc\ndef');
+  });
+
+  it('タイトル入力中は Ctrl+Enter で本文に空行を挿入しない', () => {
+    start({ memos: [memo(1, 'abc')] });
+    q('.title-display').click();
+    q('.title-input').focus();
+    const event = pressKey('Enter', { ctrlKey: true });
+    expect(event.defaultPrevented).toBe(false);
+    expect(q('.content-input').value).toBe('abc');
+  });
+
   it('アンドゥ後に本文を入力すると、リドゥはできない', () => {
     start({ memos: [memo(1, 'a')] });
     typeContent('ab');
@@ -644,7 +686,7 @@ describe('ヘルプ', () => {
     expect(q('.editor').hidden).toBe(true);
   });
 
-  it('15個のショートカットとバージョンを表示する', () => {
+  it('16個のショートカットとバージョンを表示する', () => {
     start();
     q('.help-btn').click();
     expect(
@@ -657,6 +699,7 @@ describe('ヘルプ', () => {
       'Ctrl+Shift+S',
       'Ctrl+Z',
       'Ctrl+Shift+Z',
+      'Ctrl+Enter',
       'Ctrl+O',
       'Ctrl+Shift+O',
       'Ctrl+F',
